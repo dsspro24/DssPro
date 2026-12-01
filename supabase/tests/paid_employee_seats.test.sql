@@ -2,6 +2,11 @@ create extension if not exists pgtap with schema extensions;
 
 begin;
 
+create temporary table paid_employee_seat_test_output (
+  test_order integer not null,
+  tap_output text not null
+) on commit drop;
+
 insert into auth.users (id, aud, role, email)
 values ('99000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'paid-seat-employee@example.test');
 
@@ -13,10 +18,11 @@ insert into public.organizations (id, name, created_by)
 values ('99000000-0000-4000-8000-000000000010', 'Paid Seat Test', '99000000-0000-4000-8000-000000000001');
 
 insert into public.workspace_subscriptions (
-  organization_id, plan_code, plan_name, status, amount_cents, starts_at, ends_at, payment_status, created_at
+  organization_id, plan_code, plan_name, status, amount_cents, starts_at, ends_at,
+  payment_status, created_at, manual_access_override
 )
 values
-  ('99000000-0000-4000-8000-000000000010', 'up_to_20', 'Iki 20 darbuotojų', 'active', 2999, now() - interval '1 day', now() + interval '30 days', 'paid', now() - interval '1 day'),
+  ('99000000-0000-4000-8000-000000000010', 'up_to_20', 'Iki 20 darbuotojų', 'active', 2999, now() - interval '1 day', now() + interval '30 days', 'paid', now() - interval '1 day', true),
   (
     '99000000-0000-4000-8000-000000000010',
     'up_to_50',
@@ -26,7 +32,8 @@ values
     now(),
     now() + interval '30 days',
     'pending',
-    now()
+    now(),
+    false
   );
 
 update public.workspace_subscriptions
@@ -66,13 +73,73 @@ values (
   'emp-paid-seat-21'
 );
 
-select plan(7);
+with selected_subscription as (
+  select
+    subscription.plan_code,
+    subscription.payment_status,
+    subscription.manual_access_override,
+    subscription.preinvoice_data
+  from public.workspace_subscriptions as subscription
+  where subscription.organization_id = '99000000-0000-4000-8000-000000000010'
+    and (subscription.starts_at is null or subscription.starts_at <= now())
+    and (subscription.ends_at is null or subscription.ends_at > now())
+    and (
+      subscription.manual_access_override
+      or not (
+        subscription.preinvoice_data ->> 'renewal' = 'true'
+        and subscription.payment_status = 'pending'
+      )
+    )
+    and (
+      subscription.manual_access_override
+      or not (
+        subscription.preinvoice_data ->> 'planChange' = 'true'
+        and subscription.payment_status = 'pending'
+        and (subscription.preinvoice_data ->> 'dueDate')::timestamptz < now()
+      )
+    )
+  order by
+    case
+      when subscription.preinvoice_data ->> 'planChange' = 'true'
+        and subscription.payment_status in ('pending', 'paid')
+      then 0
+      else 1
+    end,
+    subscription.manual_access_override desc,
+    subscription.created_at desc,
+    subscription.id desc
+  limit 1
+)
+insert into paid_employee_seat_test_output
+select 8, coalesce(
+  format(
+    'DEBUG: selected_plan=%s; employee_limit=%s; payment_status=%s; manual_override=%s; due_date=%s; seat_21=%s',
+    selected_subscription.plan_code,
+    plan.employee_limit,
+    selected_subscription.payment_status,
+    selected_subscription.manual_access_override,
+    selected_subscription.preinvoice_data ->> 'dueDate',
+    public.has_employee_subscription_seat(
+      '99000000-0000-4000-8000-000000000010',
+      'emp-paid-seat-21'
+    )
+  ),
+  'DEBUG: no eligible subscription row'
+)
+from (select 1) as seed
+left join selected_subscription on true
+left join public.subscription_plans as plan on plan.code = selected_subscription.plan_code;
 
-select ok(
-  public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-01'),
+insert into paid_employee_seat_test_output
+values (0, plan(7));
+
+insert into paid_employee_seat_test_output
+select 1, ok(
+  public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-1'),
   'the oldest invited employee has a seat during the temporary plan upgrade'
 );
-select ok(
+insert into paid_employee_seat_test_output
+select 2, ok(
   public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-21'),
   'the extra employee can use the seat during the five-day upgrade window'
 );
@@ -82,22 +149,26 @@ set preinvoice_data = jsonb_set(preinvoice_data, '{dueDate}', to_jsonb(now() - i
 where organization_id = '99000000-0000-4000-8000-000000000010'
   and plan_code = 'up_to_50';
 
-select ok(
+insert into paid_employee_seat_test_output
+select 3, ok(
   not public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-21'),
   'the newest employee loses the seat when the unpaid upgrade expires'
 );
-select ok(
+insert into paid_employee_seat_test_output
+select 4, ok(
   public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-20'),
   'employees within the previously paid limit keep their seats'
 );
 
 select set_config('request.jwt.claim.sub', '99000000-0000-4000-8000-000000000001', true);
-select is(
+insert into paid_employee_seat_test_output
+select 5, is(
   jsonb_array_length(public.get_employee_organizations()),
   0,
   'an employee whose seat is above the restored plan cannot load the company'
 );
-select throws_ok(
+insert into paid_employee_seat_test_output
+select 6, throws_ok(
   $$select public.set_employee_organization('99000000-0000-4000-8000-000000000010')$$,
   'P0001',
   'Employee does not have an active subscription seat for this organization',
@@ -109,10 +180,19 @@ set payment_status = 'paid'
 where organization_id = '99000000-0000-4000-8000-000000000010'
   and plan_code = 'up_to_50';
 
-select ok(
+insert into paid_employee_seat_test_output
+select 7, ok(
   public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-21'),
   'confirming payment restores the extra employee seat'
 );
 
-select * from finish();
+select test_results.tap_output
+from (
+  select test_order, tap_output
+  from paid_employee_seat_test_output
+  union all
+  select 9, summary.tap_output
+  from finish() as summary(tap_output)
+) as test_results
+order by test_results.test_order;
 rollback;
