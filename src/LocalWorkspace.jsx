@@ -2,6 +2,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useM
 import SignaturePad from './SignaturePad.jsx';
 import { hydrateSignatureImages, removeSignatureAsset, uploadCreatorAsset, uploadSignatureSvg } from './lib/storageAssets.js';
 import {
+  getEffectiveSubscriptionPlanCode,
   getSubscriptionStatusAfterManualExtension,
   isSubscriptionActiveForEmployeeAccess,
   selectCurrentSubscription,
@@ -2658,10 +2659,8 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
       });
     return () => { active = false; };
   }, [activeTab, cloudMode, currentOrg?.id, onRefreshSubscription, userRole]);
-  const currentSubscriptionPlan = subscriptionPlans.find((plan) => plan.code === (
-    currentSubscription?.isRenewal && currentSubscription.paymentStatus === 'Laukiama apmokėjimo'
-      ? currentSubscription.paidPlanCode
-      : currentSubscription?.planCode
+  const currentSubscriptionPlan = subscriptionPlans.find((plan) => (
+    plan.code === getEffectiveSubscriptionPlanCode(currentSubscription, validityCheckTime)
   ));
   const currentActiveEmployeeCount = data.employees.filter((employee) =>
     employee.orgId === currentOrg?.id && employee.status === 'Aktyvus' && !employee.archivedAt).length;

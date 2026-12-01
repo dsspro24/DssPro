@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CreditCard, Download, RotateCcw, Trash2 } from 'lucide-react';
 import { getPrimarySubscriptionPlans } from './lib/subscriptionPlans.js';
+import { getEffectiveSubscriptionPlanCode } from './lib/subscriptionAccess.js';
 import {
   defaultOrganizationResourcePresets,
   normalizeOrganizationResourcePresets,
@@ -36,6 +37,7 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
   const pendingOrderOverdue = Boolean(subscription?.dueDate
     && Number.isFinite(new Date(subscription.dueDate).getTime())
     && new Date(subscription.dueDate).getTime() <= now);
+  const overduePlanChange = subscription?.isPlanChange && pendingOrder && pendingOrderOverdue;
   const awaitingOrder = subscription?.status === 'Laukiama sąskaitos' && !subscription.orderCode;
   const canOrder = !adminRestoreRequired && !pendingOrder && (!subscription || subscription.status !== 'Aktyvi' || cloudMode);
   const effectivePlanCode = availablePlans.some((plan) => plan.code === selectedPlanCode)
@@ -43,8 +45,15 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
     : availablePlans[0]?.code ?? '';
   const currentPlanCode = subscription?.isRenewal && pendingOrder
     ? subscription.paidPlanCode ?? subscription.planCode
-    : subscription?.planCode;
+    : getEffectiveSubscriptionPlanCode(subscription, now);
   const currentPlan = plans.find((plan) => plan.code === currentPlanCode);
+  const displayPaidPlan = (subscription?.isRenewal && pendingOrder) || overduePlanChange;
+  const displayedPlanName = displayPaidPlan
+    ? currentPlan?.name ?? subscription?.paidPlanName ?? subscription?.plan
+    : subscription?.plan;
+  const displayedPlanPrice = displayPaidPlan
+    ? currentPlan ? currentPlan.amount_cents / 100 : subscription?.paidPrice ?? subscription?.price
+    : subscription?.price;
   const selectedPlan = planOptions.find((plan) => plan.code === selectedPlanCode);
   const effectiveAddonPlanCode = addonPlans.some((plan) => plan.code === selectedAddonPlanCode)
     ? selectedAddonPlanCode
@@ -93,11 +102,14 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
     <p className="text-xs text-slate-500">
       Plano vietos: {employeeCount}{typeof activeEmployeeLimit === 'number' ? ` / ${activeEmployeeLimit}` : ''}. Laukiantys kvietimai įskaičiuojami; archyvuoti darbuotojai – ne.
     </p>
+    {typeof activeEmployeeLimit === 'number' && employeeCount > activeEmployeeLimit && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950">
+      Plane liko {activeEmployeeLimit} vietų, o įmonė turi {employeeCount} nearchyvuotų darbuotojų ar kvietimų. Naujausios virš limito esančios vietos laikinai neprieinamos jų darbuotojams. Apmokėkite plano skirtumo sąskaitą arba archyvuokite tiek darbuotojų, kad skaičius neviršytų plano.
+    </p>}
     {subscription
       ? <>
-        <p className="text-lg font-bold">{subscription.isRenewal && pendingOrder ? subscription.paidPlanName ?? subscription.plan : subscription.plan} · {formatPrice(subscription.isRenewal && pendingOrder ? subscription.paidPrice ?? subscription.price : subscription.price)} €/mėn.</p>
+        <p className="text-lg font-bold">{displayedPlanName} · {formatPrice(displayedPlanPrice)} €/mėn.</p>
         <p className={`text-sm font-semibold ${subscription.status === 'Laukiama sąskaitos' ? 'text-amber-800' : 'text-slate-700'}`}>
-          Būsena: {subscription.cancelAtPeriodEnd ? 'Atšaukiama laikotarpio pabaigoje' : awaitingOrder ? 'Laukiama užsakymo' : subscription.status === 'Laukiama sąskaitos' ? 'Laukiama apmokėjimo' : subscription.status}
+          Būsena: {overduePlanChange ? 'Padidinto plano terminas baigėsi – veikia ankstesnis planas' : subscription.cancelAtPeriodEnd ? 'Atšaukiama laikotarpio pabaigoje' : awaitingOrder ? 'Laukiama užsakymo' : subscription.status === 'Laukiama sąskaitos' ? 'Laukiama apmokėjimo' : subscription.status}
           {subscription.endsAt ? ` · galioja iki ${new Date(subscription.endsAt).toLocaleDateString('lt-LT')}${subscriptionRemainingTime}` : ''}
         </p>
         {adminRestoreRequired
@@ -105,7 +117,9 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
           : (subscription.status === 'Laukiama sąskaitos' || locked) && <p className="text-sm text-slate-600">Pasirinkite prenumeratos laikotarpį ir pateikite užsakymą.</p>}
         {subscription.isInitialTrialAccess && subscription.paymentStatus !== 'Apmokėta' && (subscription.status !== 'Aktyvi' || locked) && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950">Pirmojo užsakymo 5 dienų prieiga jau panaudota. Naujas užsakymas prieigos nesuteiks, kol apmokėjimo nepatvirtins DSS Pro administratorius.</p>}
         {subscription.paymentStatus === 'Laukiama apmokėjimo' && subscription.status !== 'Atšaukta' && <div className="space-y-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"><p>{pendingOrderOverdue
-          ? <>Išankstinės sąskaitos apmokėjimo terminas praėjo. Naujo užsakymo pateikti negalima, kol šis neapmokėtas užsakymas neatšauktas. Peržiūrėkite sąskaitą arba atšaukite užsakymą.</>
+          ? overduePlanChange
+            ? <>Plano padidinimo 5 dienų terminas baigėsi. Kol mokėjimas nepatvirtintas, galioja ankstesnis planas „{currentPlan?.name ?? subscription.paidPlanName ?? 'ankstesnis planas'}“; naujausi darbuotojai, kuriems nebelieka vietų, negali prisijungti. Apmokėkite sąskaitą ir susisiekite su DSS Pro administratoriumi dėl patvirtinimo arba atšaukite užsakymą ir archyvuokite perteklinius darbuotojus.</>
+            : <>Išankstinės sąskaitos apmokėjimo terminas praėjo. Naujo užsakymo pateikti negalima, kol šis neapmokėtas užsakymas neatšauktas. Peržiūrėkite sąskaitą arba atšaukite užsakymą.</>
           : subscription.isPlanChange
           ? subscription.plan?.startsWith('Individualus planas')
             ? <>Individualus planas įsigaliojo iškart. Išankstinės sąskaitos suma apskaičiuota pagal nustatyto laikotarpio dienas, taikant 30 dienų mėnesį. Apmokėkite per 5 dienas; kitu atveju grįš ankstesnis planas.</>

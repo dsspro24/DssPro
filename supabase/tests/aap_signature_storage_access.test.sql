@@ -20,6 +20,20 @@ values ('94000000-0000-4000-8000-000000000010', '94000000-0000-4000-8000-0000000
 insert into public.organization_memberships (organization_id, user_id, role, employee_id)
 values ('94000000-0000-4000-8000-000000000010', '94000000-0000-4000-8000-000000000002', 'employee', 'aap-signature-test-employee');
 
+insert into public.workspace_subscriptions (
+  organization_id, plan_code, plan_name, status, amount_cents, starts_at, ends_at, payment_status
+)
+values (
+  '94000000-0000-4000-8000-000000000010',
+  'up_to_20',
+  'Iki 20 darbuotojų',
+  'active',
+  2999,
+  now() - interval '1 day',
+  now() + interval '30 days',
+  'paid'
+);
+
 insert into public.organization_data (organization_id, data, updated_by)
 values (
   '94000000-0000-4000-8000-000000000010',

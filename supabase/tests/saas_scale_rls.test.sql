@@ -48,6 +48,20 @@ select organization.organization_id,
        (select user_id from load_test_users where role_name = 'manager_one')
 from load_test_organizations as organization;
 
+insert into public.workspace_subscriptions (
+  organization_id, plan_code, plan_name, status, amount_cents, starts_at, ends_at, payment_status
+)
+select organization.organization_id,
+       'up_to_200',
+       'Iki 200 darbuotojų',
+       'active',
+       12999,
+       now() - interval '1 day',
+       now() + interval '30 days',
+       'paid'
+from load_test_organizations as organization
+where organization.org_number in (1, 2);
+
 insert into public.organization_employees (
   employee_id, organization_id, full_name, email
 )

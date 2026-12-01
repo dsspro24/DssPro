@@ -278,6 +278,27 @@ function prioritizeEffectiveSubscription(subscriptions) {
     return [pendingRenewal, ...subscriptions.slice(0, pendingRenewalIndex), ...subscriptions.slice(pendingRenewalIndex + 1)];
   }
 
+  const pendingPlanChangeIndex = subscriptions.findIndex((subscription) => (
+    subscription.isPlanChange
+    && subscription.paymentStatus === 'Laukiama apmokėjimo'
+    && subscription.status !== 'Atšaukta'
+  ));
+  if (pendingPlanChangeIndex >= 0) {
+    const currentPaidPlan = subscriptions.find((subscription) => (
+      subscription.status === 'Aktyvi'
+      && subscription.paymentStatus !== 'Laukiama apmokėjimo'
+    )) ?? subscriptions.find((subscription) => (
+      subscription.paymentStatus === 'Apmokėta' && !subscription.isRenewal && !subscription.isPlanChange
+    ));
+    const pendingPlanChange = {
+      ...subscriptions[pendingPlanChangeIndex],
+      paidPlanCode: currentPaidPlan?.planCode ?? subscriptions[pendingPlanChangeIndex].planCode,
+      paidPlanName: currentPaidPlan?.plan ?? subscriptions[pendingPlanChangeIndex].plan,
+      paidPrice: currentPaidPlan?.price ?? subscriptions[pendingPlanChangeIndex].price,
+    };
+    return [pendingPlanChange, ...subscriptions.slice(0, pendingPlanChangeIndex), ...subscriptions.slice(pendingPlanChangeIndex + 1)];
+  }
+
   const pendingOrder = selectCurrentSubscription(subscriptions);
   if (pendingOrder?.paymentStatus === 'Laukiama apmokėjimo') {
     return [
@@ -1537,7 +1558,7 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
         <h1 className="text-xl font-bold">Susikurkite slaptažodį</h1><p className="mt-1 text-sm text-slate-600">Kvietimo nuoroda patvirtinta. Susikurkite slaptažodį, o kitame žingsnyje nustatykite PIN dokumentams pasirašyti.</p>
         <form onSubmit={finishEmployeePasswordSetup} className="mt-5 space-y-4"><label className="block text-sm font-medium">Naujas slaptažodis<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete="new-password" minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /></label><label className="block text-sm font-medium">Pakartokite slaptažodį<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete="new-password" minLength={8} value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} required /></label><button className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50" disabled={submitting}><LogIn size={16} />{submitting ? 'Išsaugoma…' : 'Sukurti slaptažodį'}</button></form>
       </> : session && workspaceStatus === 'employee-account' ? <>
-        <h1 className="text-xl font-bold">Darbuotojo paskyra</h1><p className="mt-1 text-sm text-slate-600">Prisijungėte kaip darbuotojas. Įmonės DSS dokumentai atsiras, kai vadovas jus pakvies ir priskirs įmonei.</p><button type="button" className="mt-5 w-full rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold" onClick={signOut}>Atsijungti</button>
+        <h1 className="text-xl font-bold">Darbuotojo paskyra</h1><p className="mt-1 text-sm text-slate-600">Prisijungėte kaip darbuotojas, bet šiuo metu neturite aktyvios vietos įmonės plane. Taip gali būti, jei vadovas dar neatsiuntė kvietimo, įmonės planas neapmokėtas arba visos apmokėtos vietos užimtos. Kreipkitės į įmonės vadovą.</p><button type="button" className="mt-5 w-full rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold" onClick={signOut}>Atsijungti</button>
       </> : session && workspaceStatus === 'dss-specialist' ? <>
         <h1 className="text-xl font-bold">DSS specialisto paskyra</h1><p className="mt-1 text-sm text-slate-600">Jūsų paskyra aktyvi. Šiuo metu neturite prižiūrimų įmonių; galėsite peržiūrėti ir priimti vadovų kvietimus prisijungę šiuo el. paštu: <strong>{session.user.email}</strong>.</p><button type="button" className="mt-5 w-full rounded-md border border-slate-300 px-4 py-2.5 text-sm font-semibold" onClick={signOut}>Atsijungti</button>
       </> : session && workspaceStatus === 'pin-needed' ? <>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  getEffectiveSubscriptionPlanCode,
   getSubscriptionStatusAfterManualExtension,
   isSubscriptionActiveForEmployeeAccess,
   selectCurrentSubscription,
@@ -136,6 +137,26 @@ test('unpaid orders remain visible until canceled, even after the invoice deadli
     paidRenewal,
     { ...pendingPlanChange, dueDate: '2026-11-11T00:00:00.000Z' },
   ], now).id, 'pending-plan-change');
+});
+
+test('an unpaid plan change uses the prior paid plan after the invoice deadline', () => {
+  const subscription = {
+    planCode: 'up_to_50',
+    paidPlanCode: 'up_to_20',
+    isPlanChange: true,
+    paymentStatus: 'Laukiama apmokėjimo',
+    dueDate: '2026-11-11T00:00:00.000Z',
+  };
+
+  assert.equal(getEffectiveSubscriptionPlanCode(subscription, now), 'up_to_20');
+  assert.equal(getEffectiveSubscriptionPlanCode({
+    ...subscription,
+    dueDate: '2026-11-13T00:00:00.000Z',
+  }, now), 'up_to_50');
+  assert.equal(getEffectiveSubscriptionPlanCode({
+    ...subscription,
+    paymentStatus: 'Apmokėta',
+  }, now), 'up_to_50');
 });
 
 test('unpaid orders take precedence over manual access until paid or canceled', () => {

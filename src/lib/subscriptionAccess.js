@@ -17,6 +17,21 @@ export function isSubscriptionActiveForEmployeeAccess(subscription, now = Date.n
   return periodHasStarted && periodIsActive;
 }
 
+export function getEffectiveSubscriptionPlanCode(subscription, now = Date.now()) {
+  const paymentPending = subscription?.paymentStatus === 'Laukiama apmokėjimo'
+    || subscription?.payment_status === 'pending';
+  const dueDate = subscription?.dueDate ?? subscription?.preinvoice_due_date;
+  const dueTime = dueDate ? new Date(dueDate).getTime() : null;
+  const overduePlanChange = subscription?.isPlanChange === true
+    || subscription?.preinvoice_plan_change === 'true';
+
+  if (overduePlanChange && paymentPending && dueTime !== null && Number.isFinite(dueTime) && dueTime <= now) {
+    return subscription.paidPlanCode ?? subscription.planCode ?? subscription.plan_code;
+  }
+
+  return subscription?.planCode ?? subscription?.plan_code;
+}
+
 export function selectCurrentSubscription(subscriptions, now = Date.now()) {
   const pendingOrder = subscriptions.find((subscription) => (
     subscription.paymentStatus === 'Laukiama apmokėjimo'

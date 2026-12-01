@@ -16,6 +16,13 @@ values
   ('94000000-0000-4000-8000-000000000030', 'Unlinked Company', '94000000-0000-4000-8000-000000000001'),
   ('94000000-0000-4000-8000-000000000040', 'Archived Employee Company', '94000000-0000-4000-8000-000000000001');
 
+insert into public.workspace_subscriptions (
+  organization_id, plan_code, plan_name, status, amount_cents, starts_at, ends_at, payment_status
+)
+values
+  ('94000000-0000-4000-8000-000000000010', 'up_to_20', 'Iki 20 darbuotojų', 'active', 2999, now() - interval '1 day', now() + interval '30 days', 'paid'),
+  ('94000000-0000-4000-8000-000000000020', 'up_to_20', 'Iki 20 darbuotojų', 'active', 2999, now() - interval '1 day', now() + interval '30 days', 'paid');
+
 insert into public.organization_memberships (organization_id, user_id, role, employee_id)
 values ('94000000-0000-4000-8000-000000000010', '94000000-0000-4000-8000-000000000001', 'employee', 'emp-multi-company-one');
 
