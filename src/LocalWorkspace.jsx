@@ -2027,6 +2027,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
   const creatorSaveQueue = useRef(Promise.resolve());
   const workspaceAutosaveTimeoutRef = useRef(null);
   const workspaceAutosaveRequestRef = useRef(Promise.resolve());
+  const pendingEmployeeDeletionSyncRef = useRef(new Map());
   const skipNextWorkspaceAutosaveRef = useRef(false);
   const employeeAssignmentRpcInFlightRef = useRef(false);
   const employeeLimitUpgradePendingRef = useRef(false);
@@ -2034,6 +2035,19 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
   const commissionRevocationInFlightRef = useRef(new Set());
   const previewFrameRef = useRef(null);
   const resourceHtmlCacheRef = useRef(new Map());
+  const clearSyncedEmployeeDeletionMarkers = (organizationId, workspace) => {
+    const pendingDeletions = pendingEmployeeDeletionSyncRef.current.get(organizationId);
+    if (!pendingDeletions) return [];
+    const syncedEmployeeNames = [];
+    for (const employeeId of pendingDeletions.keys()) {
+      if (!(workspace.employees ?? []).some((employee) => employee.id === employeeId)) {
+        syncedEmployeeNames.push(pendingDeletions.get(employeeId));
+        pendingDeletions.delete(employeeId);
+      }
+    }
+    if (!pendingDeletions.size) pendingEmployeeDeletionSyncRef.current.delete(organizationId);
+    return syncedEmployeeNames;
+  };
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizResult, setQuizResult] = useState(null);
   const [readConfirmed, setReadConfirmed] = useState(false);
@@ -2524,6 +2538,10 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
             reportWorkspaceSaveFailureRef.current(error, 'Cloud duomenų išsaugoti nepavyko');
             return error;
           }
+          const syncedEmployeeNames = clearSyncedEmployeeDeletionMarkers(organization.id, data);
+          if (syncedEmployeeNames.length) {
+            setNotice(`${syncedEmployeeNames.join(', ')} pašalinimas išsaugotas debesyje.`);
+          }
           return null;
         })
         .catch((error) => {
@@ -2532,7 +2550,8 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
         });
       await workspaceAutosaveRequestRef.current;
     };
-    const timeout = window.setTimeout(saveWorkspaceSnapshot, 500);
+    const saveDelay = pendingEmployeeDeletionSyncRef.current.has(organization.id) ? 0 : 500;
+    const timeout = window.setTimeout(saveWorkspaceSnapshot, saveDelay);
     workspaceAutosaveTimeoutRef.current = timeout;
 
     return () => {
@@ -7337,6 +7356,28 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     let employeeSetupEmailSent = false;
     try {
       if (cloudMode) {
+        if (pendingEmployeeDeletionSyncRef.current.has(currentOrg.id)) {
+          if (workspaceAutosaveTimeoutRef.current !== null) {
+            window.clearTimeout(workspaceAutosaveTimeoutRef.current);
+            workspaceAutosaveTimeoutRef.current = null;
+          }
+          await workspaceAutosaveRequestRef.current;
+          if (pendingEmployeeDeletionSyncRef.current.has(currentOrg.id)) {
+            const { error: workspaceSaveError } = await supabase.from('organization_data').upsert({
+              organization_id: currentOrg.id,
+              data: workspaceForDatabase(data),
+              updated_by: cloudUserId,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'organization_id' });
+            if (workspaceSaveError) {
+              throw new Error(`Ištrinto darbuotojo pakeitimų išsaugoti nepavyko: ${workspaceSaveError.message}`);
+            }
+            const syncedEmployeeNames = clearSyncedEmployeeDeletionMarkers(currentOrg.id, data);
+            if (syncedEmployeeNames.length) {
+              setNotice(`${syncedEmployeeNames.join(', ')} pašalinimas išsaugotas debesyje.`);
+            }
+          }
+        }
         if (rehireRecord) {
           const { error } = await supabase.rpc('manager_restore_archived_employee', {
             input_organization_id: currentOrg.id,
@@ -7499,6 +7540,12 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
       return;
     }
     if (!window.confirm(`Ištrinti ${employee.name}? Darbuotojas nėra pasirašęs dokumentų.`)) return;
+    if (cloudMode) {
+      skipNextWorkspaceAutosaveRef.current = false;
+      const pendingDeletions = pendingEmployeeDeletionSyncRef.current.get(employee.orgId) ?? new Map();
+      pendingDeletions.set(employee.id, employee.name);
+      pendingEmployeeDeletionSyncRef.current.set(employee.orgId, pendingDeletions);
+    }
     setData((current) => {
       const protocolBatches = (current.protocolBatches ?? []).map((batch) => {
         const employeeIds = batch.employeeIds.filter((employeeId) => employeeId !== employee.id);
@@ -7514,7 +7561,9 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
         protocolBatches,
       };
     });
-    setNotice(`${employee.name} ištrintas.`);
+    setNotice(cloudMode
+      ? `${employee.name} pašalintas iš sąrašo. Išsaugoma debesyje…`
+      : `${employee.name} ištrintas.`);
   };
 
   const archiveEmployee = async (employee) => {
