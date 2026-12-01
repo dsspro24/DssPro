@@ -98,7 +98,7 @@ Vadovo ir DSS specialisto darbo sričių įkėlimas bendrų šablonų nebeskaito
 
 Parašų istorijos puslapiavimą palaiko indeksai pagal įmonę ir datą, įmonę bei darbuotoją ir įmonę bei pasirašiusį naudotoją. Protokolo dalyvių paieškai pagal įmonę ir darbuotoją taip pat yra atskiras indeksas. Šios lentelės turi įjungtą tenant-scoped RLS; narių tikrinimą aptarnauja `organization_memberships` pirminis raktas ir darbuotojo dalinis unikalus indeksas. Dabartinė duomenų bazė maža, todėl `EXPLAIN` gali pagrįstai rinktis nuoseklų lentelės skenavimą; tai nėra apkrovos bandymas ar įrodymas, kaip veiks planas prie SaaS masto.
 
-Darbuotojo profilio tipas atpažįstamas prisijungus. Darbuotojų paskyrų kūrimas, kvietimai, jų dokumentų cloud prieiga ir realaus elektroninio parašo patvirtinimas taip pat dar nėra prijungti.
+Vadovas darbuotojus kviečia per Supabase Edge Function; darbuotojas prisijungia prie paskyros, mato priskirtos įmonės dokumentus, sprendžia testus ir gali juos bei kitus dokumentus patvirtinti savo paskyros PIN kodu. Testų bandymai ir parašų metaduomenys saugomi cloud duomenų bazėje. PIN patvirtinimas yra programos vidinis patvirtinimo būdas, o ne kvalifikuotas elektroninis parašas.
 
 ## Vietiniai duomenys
 
