@@ -32,7 +32,7 @@ select set_config(
   true
 );
 
-select plan(2);
+select plan(9);
 
 update public.workspace_subscriptions
 set status = 'expired',
@@ -71,6 +71,143 @@ select lives_ok(
     '{"organizations":[]}'
   ),
   'a pending renewal does not block writes during the current paid period'
+);
+
+select lives_ok(
+  format(
+    $sql$
+      update public.organization_data
+      set data = jsonb_set(
+        data,
+        '{employees}',
+        (
+          select jsonb_agg(jsonb_build_object(
+            'id', 'pending-' || sequence.number::text,
+            'orgId', %L,
+            'status', 'Pakviestas'
+          ))
+          from generate_series(1, 20) as sequence(number)
+        ),
+        true
+      )
+      where organization_id = %L::uuid
+    $sql$,
+    current_setting('test.workspace_write_access_organization_id'),
+    current_setting('test.workspace_write_access_organization_id')
+  ),
+  '20 pending invitations fit the 20-employee plan'
+);
+
+select throws_ok(
+  format(
+    $sql$
+      update public.organization_data
+      set data = jsonb_set(
+        data,
+        '{employees}',
+        (
+          select jsonb_agg(jsonb_build_object(
+            'id', 'pending-' || sequence.number::text,
+            'orgId', %L,
+            'status', 'Pakviestas'
+          ))
+          from generate_series(1, 21) as sequence(number)
+        ),
+        true
+      )
+      where organization_id = %L::uuid
+    $sql$,
+    current_setting('test.workspace_write_access_organization_id'),
+    current_setting('test.workspace_write_access_organization_id')
+  ),
+  'P0001',
+  'The employee limit for this plan has been exceeded',
+  'the 21st pending invitation exceeds the 20-employee plan'
+);
+
+select lives_ok(
+  format(
+    'update public.workspace_subscriptions set plan_code = %L where organization_id = %L::uuid and status = %L and payment_status = %L',
+    'up_to_50',
+    current_setting('test.workspace_write_access_organization_id'),
+    'active',
+    'paid'
+  ),
+  'a larger plan can be selected when it covers all employees'
+);
+
+select lives_ok(
+  format(
+    $sql$
+      update public.organization_data
+      set data = jsonb_set(
+        data,
+        '{employees}',
+        (
+          select jsonb_agg(jsonb_build_object(
+            'id', 'pending-' || sequence.number::text,
+            'orgId', %L,
+            'status', 'Pakviestas'
+          ))
+          from generate_series(1, 21) as sequence(number)
+        ),
+        true
+      )
+      where organization_id = %L::uuid
+    $sql$,
+    current_setting('test.workspace_write_access_organization_id'),
+    current_setting('test.workspace_write_access_organization_id')
+  ),
+  'pending invitations can fill the selected 50-employee plan'
+);
+
+select throws_ok(
+  format(
+    'update public.workspace_subscriptions set plan_code = %L where organization_id = %L::uuid and status = %L and payment_status = %L',
+    'up_to_20',
+    current_setting('test.workspace_write_access_organization_id'),
+    'active',
+    'paid'
+  ),
+  'P0001',
+  'The employee limit for this plan has been exceeded',
+  'a plan change cannot ignore pending invitations'
+);
+
+select lives_ok(
+  format(
+    $sql$
+      update public.organization_data
+      set data = jsonb_set(
+        data,
+        '{employees}',
+        (
+          select jsonb_agg(jsonb_build_object(
+            'id', 'archived-' || sequence.number::text,
+            'orgId', %L,
+            'status', 'Archyvuotas'
+          ))
+          from generate_series(1, 21) as sequence(number)
+        ),
+        true
+      )
+      where organization_id = %L::uuid
+    $sql$,
+    current_setting('test.workspace_write_access_organization_id'),
+    current_setting('test.workspace_write_access_organization_id')
+  ),
+  'archived employees do not consume plan seats'
+);
+
+select lives_ok(
+  format(
+    'update public.workspace_subscriptions set plan_code = %L where organization_id = %L::uuid and status = %L and payment_status = %L',
+    'up_to_20',
+    current_setting('test.workspace_write_access_organization_id'),
+    'active',
+    'paid'
+  ),
+  'archiving employees frees seats for a smaller plan'
 );
 
 update public.workspace_subscriptions

@@ -91,7 +91,7 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
 
   return <div className="space-y-4" data-readonly-allowed={readOnly || locked ? '' : undefined}>
     <p className="text-xs text-slate-500">
-      Aktyvūs darbuotojai: {employeeCount}{typeof activeEmployeeLimit === 'number' ? ` / ${activeEmployeeLimit}` : ''}. Archyvuoti darbuotojai į plano limitą neįskaičiuojami.
+      Plano vietos: {employeeCount}{typeof activeEmployeeLimit === 'number' ? ` / ${activeEmployeeLimit}` : ''}. Laukiantys kvietimai įskaičiuojami; archyvuoti darbuotojai – ne.
     </p>
     {subscription
       ? <>
@@ -126,7 +126,7 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
     {canChangePlan && <form onSubmit={(event) => { event.preventDefault(); if (selectedPlan && selectedPlan.code !== subscription.planCode && selectedPlan.employee_limit >= employeeCount) onChangePlan(selectedPlan.code); }} className="space-y-3 rounded-md border border-slate-200 p-3">
       <label className="block text-sm font-medium">Keisti darbuotojų skaičiaus planą
         <select className={`${inputClass} mt-1`} value={selectedPlanCode} onChange={(event) => setSelectedPlanCode(event.target.value)}>
-          {planOptions.map((plan) => <option key={plan.code} value={plan.code} disabled={plan.employee_limit < employeeCount && plan.code !== subscription.planCode}>{plan.name} · {formatPrice(plan.amount_cents / 100)} €/mėn.{plan.employee_limit < employeeCount && plan.code !== subscription.planCode ? ' · nepakanka aktyvių darbuotojų limitui' : ''}</option>)}
+          {planOptions.map((plan) => <option key={plan.code} value={plan.code} disabled={plan.employee_limit < employeeCount && plan.code !== subscription.planCode}>{plan.name} · {formatPrice(plan.amount_cents / 100)} €/mėn.{plan.employee_limit < employeeCount && plan.code !== subscription.planCode ? ' · nepakanka vietų darbuotojams ir kvietimams' : ''}</option>)}
         </select>
       </label>
       <p className="text-xs text-slate-500">{selectedPlan && currentPlan && selectedPlan.amount_cents < currentPlan.amount_cents
@@ -140,7 +140,7 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
 
     {subscription?.isAddon
       ? <div className="space-y-3">
-        <p className="text-sm text-slate-600">Papildomos įmonės planas pagal aktyvių darbuotojų skaičių. Šios darbo srities duomenys atskirti nuo kitų įmonių.</p>
+        <p className="text-sm text-slate-600">Papildomos įmonės planas pagal darbuotojų vietų skaičių, įskaitant laukiančius kvietimus. Šios darbo srities duomenys atskirti nuo kitų įmonių.</p>
         {canOrder && <div className="flex flex-wrap items-end gap-2">
           {!canChangePlan && <label className="text-sm font-medium">Darbuotojų skaičiaus planas<select className={`${inputClass} mt-1`} value={effectiveAddonPlanCode} onChange={(event) => setSelectedAddonPlanCode(event.target.value)}>{addonPlans.map((plan) => <option key={plan.code} value={plan.code}>{plan.name} · {formatPrice(plan.amount_cents / 100)} €/mėn.</option>)}</select></label>}
           <label className="text-sm font-medium"><span className="block">Laikotarpis (mėn.)</span><input className={`${inputClass} mt-2 w-16 max-w-16`} type="number" min="1" max="36" step="1" required value={orderMonths} onChange={(event) => setOrderMonths(event.target.value)} /></label>
@@ -157,7 +157,7 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
           </select>
         </label>}
         <label className="block text-sm font-medium"><span className="block">Užsakymo laikotarpis (mėn.)</span><input className={`${inputClass} mt-2 w-16 max-w-16`} type="number" min="1" max="36" step="1" required value={orderMonths} onChange={(event) => setOrderMonths(event.target.value)} /></label>
-        <p className="text-xs text-slate-500">Aktyvūs darbuotojai: {employeeCount}.</p>
+        <p className="text-xs text-slate-500">Užimtos plano vietos: {employeeCount}.</p>
         <button type="submit" className={buttonClass} disabled={busy || !availablePlans.length}>
           <CreditCard size={16} />{busy ? 'Pateikiama…' : activeSubscription ? 'Pratęsti prenumeratą' : 'Užsakyti prenumeratą'}
         </button>

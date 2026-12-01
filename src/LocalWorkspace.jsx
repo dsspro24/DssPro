@@ -2646,8 +2646,6 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
   ));
   const currentActiveEmployeeCount = data.employees.filter((employee) =>
     employee.orgId === currentOrg?.id && employee.status === 'Aktyvus' && !employee.archivedAt).length;
-  const employeePlanLimitReached = currentSubscriptionPlan
-    && currentActiveEmployeeCount >= currentSubscriptionPlan.employee_limit;
   useEffect(() => {
     if (!cloudMode || userRole !== 'vadovas' || !currentOrg?.id) return undefined;
     let active = true;
@@ -3582,6 +3580,9 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     ...orgEmployees,
     ...pendingEmployeeInvites.filter((employee) => employee.orgId === currentOrg?.id),
   ], [orgEmployees, pendingEmployeeInvites, currentOrg?.id]);
+  const currentEmployeePlanSeatCount = managerDashboardEmployees.length;
+  const employeePlanLimitReached = currentSubscriptionPlan
+    && currentEmployeePlanSeatCount >= currentSubscriptionPlan.employee_limit;
   const employeePositionOptions = useMemo(() => {
     const positions = new Map();
     [...(currentOrg?.employeePositions ?? []), ...managerDashboardEmployees.map((employee) => employee.position)]
@@ -7248,7 +7249,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     }
     if (cloudMode && employeePlanLimitReached) {
       setActiveTab('prenumerata');
-      setNotice(`Pasiektas plano limitas: ${currentActiveEmployeeCount} iš ${currentSubscriptionPlan.employee_limit} aktyvių darbuotojų. Pasirinkite didesnį planą, kad galėtumėte pridėti darbuotoją. Archyvuoti darbuotojai į limitą neįskaičiuojami.`);
+      setNotice(`Pasiektas plano limitas: užimta ${currentEmployeePlanSeatCount} iš ${currentSubscriptionPlan.employee_limit} vietų. Kvietimo neišsiuntėme. Prenumeratos lange pasirinkite didesnį planą. Laukiantys kvietimai įskaičiuojami, archyvuoti – ne.`);
       return;
     }
     document.getElementById('invite-employee-dialog')?.showModal();
@@ -7284,7 +7285,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     if (cloudMode && employeePlanLimitReached) {
       inviteDialog?.close();
       setActiveTab('prenumerata');
-      setNotice(`Pasiektas plano limitas: ${currentActiveEmployeeCount} iš ${currentSubscriptionPlan.employee_limit} aktyvių darbuotojų. Pasirinkite didesnį planą, kad galėtumėte pridėti darbuotoją. Archyvuoti darbuotojai į limitą neįskaičiuojami.`);
+      setNotice(`Pasiektas plano limitas: užimta ${currentEmployeePlanSeatCount} iš ${currentSubscriptionPlan.employee_limit} vietų. Kvietimo neišsiuntėme. Prenumeratos lange pasirinkite didesnį planą. Laukiantys kvietimai įskaičiuojami, archyvuoti – ne.`);
       return;
     }
     const invitedAt = new Date().toISOString();
@@ -7394,7 +7395,10 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     } catch (error) {
       setPendingEmployeeInvites((current) => current.filter((employee) => employee.id !== employeeToInvite.id));
       const errorMessage = error.message || 'patikrinkite el. pašto siuntimo nustatymus.';
-      if (rehireRecord && /could not find the function.*manager_restore_archived_employee/i.test(errorMessage)) {
+      if (/employee.*limit|limit.*employee/i.test(errorMessage)) {
+        setActiveTab('prenumerata');
+        setNotice('Pasiektas darbuotojų plano limitas. Kvietimo neišsiuntėme. Prenumeratos lange pasirinkite didesnį planą; laukiančios kvietimų vietos įskaičiuojamos, archyvuoti darbuotojai – ne.');
+      } else if (rehireRecord && /could not find the function.*manager_restore_archived_employee/i.test(errorMessage)) {
         setNotice('Darbuotojo paskyros atkurti nepavyko: Supabase duomenų bazėje nėra manager_restore_archived_employee funkcijos. Pritaikykite naujausias darbuotojų prieigos migracijas. Naujas kvietimas nebuvo išsiųstas.');
       } else {
         setNotice(`${rehireRecord ? 'Darbuotojo paskyros atkurti' : 'Darbuotojo pakviesti'} nepavyko: ${errorMessage}`);
@@ -8550,14 +8554,14 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     return message;
   };
   const reportWorkspaceSaveFailure = useCallback((error, context) => {
-    if (/active employee|employee limit.*plan|plan.*employee limit/i.test(error?.message ?? '')) {
+    if (/employee.*limit|limit.*employee/i.test(error?.message ?? '')) {
       employeeLimitUpgradePendingRef.current = true;
       setActiveTab('prenumerata');
-      setNotice(`Pasiektas aktyvių darbuotojų plano limitas${currentSubscriptionPlan ? ` (${currentActiveEmployeeCount} iš ${currentSubscriptionPlan.employee_limit})` : ''}. Pasirinkite didesnį planą, kad galėtumėte pridėti aktyvų darbuotoją. Archyvuoti darbuotojai į limitą neįskaičiuojami.`);
+      setNotice(`Pasiektas darbuotojų plano limitas${currentSubscriptionPlan ? ` (užimta ${currentEmployeePlanSeatCount} iš ${currentSubscriptionPlan.employee_limit} vietų)` : ''}. Prenumeratos lange pasirinkite didesnį planą. Laukiantys kvietimai įskaičiuojami, archyvuoti darbuotojai – ne.`);
       return;
     }
     setNotice(`${context}: ${getWorkspaceErrorMessage(error)}`);
-  }, [currentActiveEmployeeCount, currentSubscriptionPlan, setActiveTab]);
+  }, [currentEmployeePlanSeatCount, currentSubscriptionPlan, setActiveTab]);
   useEffect(() => {
     reportWorkspaceSaveFailureRef.current = reportWorkspaceSaveFailure;
   }, [reportWorkspaceSaveFailure]);
@@ -9922,7 +9926,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
               <div className="flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-3xl font-extrabold tracking-tight text-slate-900">{userRole === 'darbuotojas' ? 'Mano saugos užduotys' : userRole === 'dss' ? dssOrganizationIsOpen ? currentOrg?.name ?? 'Įmonės darbo vieta' : 'Pasirinkite įmonę' : userRole === 'vadovas' ? 'Darbuotojų apžvalga' : 'Turinio ir paskyrų valdymas'}</h1><p className="mt-1 text-sm text-slate-500">{userRole === 'vadovas' ? `${currentOrg?.name ?? ''} · DSS valdymo skydelis` : userRole === 'dss' && !dssOrganizationIsOpen ? 'Pasirinkite įmonę, kurią norite peržiūrėti ir tvarkyti.' : `${roleLabels[userRole]} darbo vieta · ${cloudMode ? 'duomenys saugomi debesijoje' : sandboxMode ? 'izoliuotas demo, pakeitimai tik šiame skirtuke' : 'vietinis demo, duomenys išsaugomi šioje naršyklėje'}`}</p></div>{userRole === 'dss' && dssOrganizationIsOpen && <div className="flex flex-wrap gap-2"><button type="button" className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={returnToDssOrganizations}><ChevronLeft size={16} />Grįžti į įmonių sąrašą</button><button type="button" className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={dssOrganizationLeaveSubmitting} onClick={leaveDssOrganization}>{dssOrganizationLeaveSubmitting ? 'Vykdoma…' : 'Nebesu šios įmonės DSS specialistas'}</button></div>}</div>
               {userRole === 'darbuotojas' ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"><Metric accent="blue" label="Mano užduotys" value={employeeTaskCount} /><Metric accent="amber" label="Laukia mano veiksmo" value={employeePendingTaskCount} /><Metric accent="blue" label="Pradėta" value={startedCount} /><Metric accent="amber" label="Užbaigta, nepasirašyta" value={unsignedCount} /><Metric accent="green" label={pinSignedStatusLabel} value={workerSignedCount} /></div>
                 : userRole === 'dss' ? dssOrganizationIsOpen ? <div className="grid gap-4 sm:grid-cols-3"><Metric accent="blue" label="Įmonės darbuotojai" value={orgEmployees.length} /><Metric accent="amber" label="Laukia DSS parašo" value={dssTasks.filter((task) => task.orgId === currentOrg?.id).length} /><Metric accent="green" label="Darbuotojų parašai" value={signedCount} /></div> : <div className="grid gap-4 sm:grid-cols-3"><Metric accent="blue" label="Prižiūrimos įmonės" value={data.organizations.filter((org) => org.dss.includes(selectedSpecialistId)).length} /></div>
-                  : userRole === 'vadovas' ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric accent="blue" label="Iš viso darbuotojų" value={managerDashboardEmployees.length} /><Metric accent="green" label="Aktyvūs darbuotojai" value={currentActiveEmployeeCount} hint={currentSubscriptionPlan ? `Plano limitas: ${currentSubscriptionPlan.employee_limit} aktyvių darbuotojų` : 'Plano darbuotojų limitas nenustatytas'} /><Metric accent="amber" label="Laukia parašų" value={pendingCount} /><Metric accent="rose" label="Pasibaigę med. pažymėjimai" value={orgEmployees.filter((employee) => isDateExpired(employee.medicalCertificateValidUntil, validityCheckTime)).length} /></div>
+                  : userRole === 'vadovas' ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric accent="blue" label="Iš viso darbuotojų" value={managerDashboardEmployees.length} /><Metric accent="green" label="Aktyvūs darbuotojai" value={currentActiveEmployeeCount} hint={currentSubscriptionPlan ? `Plano limitas: ${currentSubscriptionPlan.employee_limit} vietų (įskaitant laukiančius kvietimus)` : 'Plano darbuotojų limitas nenustatytas'} /><Metric accent="amber" label="Laukia parašų" value={pendingCount} /><Metric accent="rose" label="Pasibaigę med. pažymėjimai" value={orgEmployees.filter((employee) => isDateExpired(employee.medicalCertificateValidUntil, validityCheckTime)).length} /></div>
                     : <div className="grid gap-4 sm:grid-cols-3"><Metric accent="blue" label="Turinio šablonai" value={data.resources.length} /><Metric accent="green" label="Įmonių paskyros" value={data.organizations.length} /><Metric accent="amber" label="Valdomos prenumeratos" value={data.subscriptions.length} /></div>}
               {userRole === 'darbuotojas' && (pendingCommissionInvitations.length > 0 || pendingCommissionTasks.length > 0 || completedCommissionTasks.length > 0) && <Panel title="DSS komisijos veiksmai">
                 <div className="space-y-3">
@@ -10748,7 +10752,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
 
           {activeTab === 'prenumerata' && userRole === 'vadovas' && <section className="max-w-4xl space-y-5" data-readonly-allowed>
             <PageTitle title="Prenumerata ir sąskaitos" subtitle="Peržiūrėkite planą, jo galiojimo laiką ir įmonės prenumeratos sąskaitas." />
-            <Panel title={currentOrg?.name}><Suspense fallback={<p className="text-sm text-slate-500">Kraunama prenumerata...</p>}><SubscriptionCard key={`${currentOrg?.id}:${currentSubscription?.id}:${currentSubscription?.planCode}`} subscription={currentSubscription} plans={subscriptionPlans} employeeCount={currentActiveEmployeeCount} readOnly={isSubscriptionReadOnly} locked={isSubscriptionLocked} adminRestoreRequired={isSubscriptionLocked && subscriptionAccess.reason === 'grace-period-ended'} busy={subscriptionActionBusy} cloudMode={cloudMode} managerName={currentOrg?.manager ?? cloudManagerName} organizationId={currentOrg?.id ?? ''} individualPlanRequested={individualPlanRequested} now={validityCheckTime} onOrder={orderSubscription} onCancelOrder={cancelSubscriptionOrder} onChangePlan={changeSubscriptionPlan} onAddCompany={createAdditionalWorkspace} organizationResourcePresets={activeOrganizationResourcePresets} onDemoAction={updateSubscription} onOpenInvoice={openSubscriptionInvoice} inputClass={inputClass} buttonClass={buttonClass} /></Suspense></Panel>
+            <Panel title={currentOrg?.name}><Suspense fallback={<p className="text-sm text-slate-500">Kraunama prenumerata...</p>}><SubscriptionCard key={`${currentOrg?.id}:${currentSubscription?.id}:${currentSubscription?.planCode}`} subscription={currentSubscription} plans={subscriptionPlans} employeeCount={currentEmployeePlanSeatCount} readOnly={isSubscriptionReadOnly} locked={isSubscriptionLocked} adminRestoreRequired={isSubscriptionLocked && subscriptionAccess.reason === 'grace-period-ended'} busy={subscriptionActionBusy} cloudMode={cloudMode} managerName={currentOrg?.manager ?? cloudManagerName} organizationId={currentOrg?.id ?? ''} individualPlanRequested={individualPlanRequested} now={validityCheckTime} onOrder={orderSubscription} onCancelOrder={cancelSubscriptionOrder} onChangePlan={changeSubscriptionPlan} onAddCompany={createAdditionalWorkspace} organizationResourcePresets={activeOrganizationResourcePresets} onDemoAction={updateSubscription} onOpenInvoice={openSubscriptionInvoice} inputClass={inputClass} buttonClass={buttonClass} /></Suspense></Panel>
             <Panel title="Sąskaitų istorija">
               <p className="mb-4 text-sm text-slate-600">Čia rasite apmokėjimui skirtas išankstines sąskaitas ir administratoriui patvirtinus apmokėjimą – galutines sąskaitas faktūras. Pasirinkite metus, kad lengviau rastumėte dokumentą.</p>
               <Suspense fallback={<p className="text-sm text-slate-500">Kraunamas saskaitu archyvas...</p>}><SubscriptionInvoiceArchive subscriptions={data.subscriptions.filter((subscription) => subscription.orgId === currentOrg?.id)} organizationName={currentOrg?.name ?? ''} onOpenInvoice={openSubscriptionInvoice} hidePaidPreinvoice inputClass={inputClass} /></Suspense>
