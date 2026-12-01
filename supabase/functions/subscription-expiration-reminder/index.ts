@@ -5,6 +5,7 @@ type ReminderRow = {
   organization_id: string;
   organization_name: string;
   ends_at: string;
+  reminder_days_before: 1 | 3;
   manager_name: string;
   manager_email: string;
 };
@@ -61,7 +62,9 @@ Deno.serve(async (request) => {
       timeZone: 'Europe/Vilnius',
     }).format(endDate);
     const organizationName = firstReminder.organization_name;
-    const subject = `Priminimas: „${organizationName}“ prenumerata baigsis po 3 dienų`;
+    const timeUntilEnd = firstReminder.reminder_days_before === 1 ? 'po 1 dienos' : 'po 3 dienų';
+    const idempotencyStage = firstReminder.reminder_days_before === 1 ? '-1d' : '';
+    const subject = `Priminimas: „${organizationName}“ prenumerata baigsis ${timeUntilEnd}`;
     const html = `<!doctype html>
       <html lang="lt">
         <body style="margin:0;padding:0;background-color:#f0fdf4;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
@@ -78,7 +81,7 @@ Deno.serve(async (request) => {
                   <tr>
                     <td style="padding:32px;font-size:15px;line-height:1.6;">
                       <p style="margin:0 0 16px;">Sveiki, ${escapeHtml(firstReminder.manager_name || 'įmonės vadove')},</p>
-                      <p style="margin:0 0 16px;">Primename, kad įmonės <strong>${escapeHtml(organizationName)}</strong> DSS Pro prenumerata baigsis <strong>${escapeHtml(formattedEndDate)}</strong>, po 3 dienų.</p>
+                      <p style="margin:0 0 16px;">Primename, kad įmonės <strong>${escapeHtml(organizationName)}</strong> DSS Pro prenumerata baigsis <strong>${escapeHtml(formattedEndDate)}</strong>, ${timeUntilEnd}.</p>
                       <p style="margin:0 0 20px;">Jei norite toliau naudotis visomis sistemos funkcijomis, prisijunkite prie DSS Pro ir atnaujinkite prenumeratą.</p>
                       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
                         <tr>
@@ -100,7 +103,7 @@ Deno.serve(async (request) => {
         </body>
       </html>`;
     const text = `Sveiki, ${firstReminder.manager_name || 'įmonės vadove'},\n\n`
-      + `Primename, kad įmonės „${organizationName}“ DSS Pro prenumerata baigsis ${formattedEndDate}, po 3 dienų.\n\n`
+      + `Primename, kad įmonės „${organizationName}“ DSS Pro prenumerata baigsis ${formattedEndDate}, ${timeUntilEnd}.\n\n`
       + 'Jei norite toliau naudotis visomis sistemos funkcijomis, prisijunkite prie DSS Pro ir atnaujinkite prenumeratą: https://www.dsspro.lt/\n\n'
       + 'Pasibaigus prenumeratai darbo sritis pereis į peržiūros režimą.\n\nDSS Pro komanda';
 
@@ -112,7 +115,7 @@ Deno.serve(async (request) => {
           headers: {
             Authorization: `Bearer ${resendApiKey}`,
             'Content-Type': 'application/json',
-            'Idempotency-Key': `subscription-expiration-${subscriptionId}-${endDate.toISOString()}-${reminder.manager_email.toLowerCase()}`,
+            'Idempotency-Key': `subscription-expiration-${subscriptionId}-${endDate.toISOString()}-${reminder.manager_email.toLowerCase()}${idempotencyStage}`,
           },
           body: JSON.stringify({
             from: senderEmail,
@@ -137,6 +140,7 @@ Deno.serve(async (request) => {
 
     const { error: finishError } = await adminClient.rpc('finish_subscription_expiration_reminder', {
       input_subscription_id: subscriptionId,
+      input_days_before: firstReminder.reminder_days_before,
       input_sent: !subscriptionFailed,
     });
     if (finishError) failures.push(`${subscriptionId}: could not update reminder status: ${finishError.message}`);
