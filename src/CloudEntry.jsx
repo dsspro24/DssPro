@@ -933,7 +933,8 @@ async function invokeCreatorAssetMigration(body) {
 export default function CloudEntry({ onExit, onBackToLanding }) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [authMode, setAuthMode] = useState(() => /[?&#]type=recovery\b/i.test(window.location.href) ? 'reset' : 'login');
+  const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=)/i.test(window.location.href);
+  const [authMode, setAuthMode] = useState(() => hasRecoveryLink() ? 'reset' : 'login');
   const [signupRole, setSignupRole] = useState('manager');
   const [workspace, setWorkspace] = useState(null);
   const [initialWorkspaceTab, setInitialWorkspaceTab] = useState('');
@@ -949,16 +950,33 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
   const [submitting, setSubmitting] = useState(false);
   const [legalTermsAccepted, setLegalTermsAccepted] = useState(false);
   const assetMigrationStartedFor = useRef('');
+  const recoveryCodeExchangeStartedFor = useRef('');
   const organizationResourcePresets = normalizeOrganizationResourcePresets(
     workspace?.catalog?.organizationResourcePresets ?? defaultOrganizationResourcePresets,
   );
 
   useEffect(() => {
     let active = true;
+    const exchangeRecoveryCode = async () => {
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get('code');
+      if (!code || recoveryCodeExchangeStartedFor.current === code) return;
+      recoveryCodeExchangeStartedFor.current = code;
+      setAuthMode('reset');
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!active) return;
+      if (error) {
+        setAuthMode('login');
+        setErrorMessage(error.message || 'Atkūrimo nuoroda negalioja arba baigėsi jos galiojimo laikas.');
+      } else {
+        url.searchParams.delete('code');
+        window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
+      }
+    };
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
-      if (event === 'PASSWORD_RECOVERY') {
+      if (event === 'PASSWORD_RECOVERY' || hasRecoveryLink()) {
         setAuthMode('reset');
         setErrorMessage('');
         setNotice('');
@@ -972,11 +990,12 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
       if (!active) return;
       if (error) setErrorMessage(error.message);
       setSession(data.session);
-      if (/[?&#]type=recovery\b/i.test(window.location.href)) {
+      if (hasRecoveryLink()) {
         setAuthMode('reset');
       }
       setAuthReady(true);
     });
+    void exchangeRecoveryCode();
     return () => {
       active = false;
       subscription.unsubscribe();
