@@ -933,7 +933,7 @@ async function invokeCreatorAssetMigration(body) {
 export default function CloudEntry({ onExit, onBackToLanding }) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [authMode, setAuthMode] = useState('login');
+  const [authMode, setAuthMode] = useState(() => /[?&#]type=recovery\b/i.test(window.location.href) ? 'reset' : 'login');
   const [signupRole, setSignupRole] = useState('manager');
   const [workspace, setWorkspace] = useState(null);
   const [initialWorkspaceTab, setInitialWorkspaceTab] = useState('');
@@ -972,6 +972,9 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
       if (!active) return;
       if (error) setErrorMessage(error.message);
       setSession(data.session);
+      if (/[?&#]type=recovery\b/i.test(window.location.href)) {
+        setAuthMode('reset');
+      }
       setAuthReady(true);
     });
     return () => {
@@ -1047,6 +1050,7 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
         setWorkspaceStatus('idle');
         setAuthMode('login');
         setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+        window.history.replaceState({}, document.title, window.location.pathname);
         setNotice('Slaptažodis pakeistas. Prisijunkite nauju slaptažodžiu.');
       } else if (authMode === 'signup') {
         if (!legalTermsAccepted) {

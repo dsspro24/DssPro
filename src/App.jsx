@@ -85,6 +85,7 @@ class CookieConsentBoundary extends Component {
 function CloudLandingGate() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
+  const hasRecoveryLink = /[?&#](type=recovery|code=)/i.test(window.location.href);
 
   useEffect(() => {
     let active = true;
@@ -103,7 +104,7 @@ function CloudLandingGate() {
   }, []);
 
   if (!authReady) return <main className="grid min-h-screen place-items-center bg-slate-100 px-4"><p className="text-sm text-slate-600">Jungiama prie DSS Pro…</p></main>;
-  return session ? <CloudEntry onExit={() => setSession(null)} /> : <DemoApp cloudMode />;
+  return session || hasRecoveryLink ? <CloudEntry onExit={() => setSession(null)} /> : <DemoApp cloudMode />;
 }
 
 function DemoApp({ cloudMode = false }) {
