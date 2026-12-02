@@ -933,7 +933,7 @@ async function invokeCreatorAssetMigration(body) {
 export default function CloudEntry({ onExit, onBackToLanding }) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=|token_hash=)/i.test(window.location.href);
+  const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=|token_hash=|password_reset=)/i.test(window.location.href);
   const hasStoredRecovery = () => {
     try { return window.sessionStorage.getItem('dsspro-password-recovery') === '1'; }
     catch { return false; }
@@ -1082,7 +1082,7 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
     try {
       if (authMode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(form.email.trim(), {
-          redirectTo: window.location.origin,
+          redirectTo: `${window.location.origin}/?password_reset=1`,
         });
         if (error) throw error;
         setNotice('Jei toks el. pašto adresas yra registruotas, išsiuntėme slaptažodžio atkūrimo nuorodą.');

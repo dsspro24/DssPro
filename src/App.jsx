@@ -85,7 +85,7 @@ class CookieConsentBoundary extends Component {
 function CloudLandingGate() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const hasRecoveryLink = /[?&#](type=recovery|code=|access_token=|token_hash=)/i.test(window.location.href);
+  const hasRecoveryLink = /[?&#](type=recovery|code=|access_token=|token_hash=|password_reset=)/i.test(window.location.href);
 
   useEffect(() => {
     let active = true;
