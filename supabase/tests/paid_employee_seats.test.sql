@@ -45,6 +45,51 @@ set order_code = 'DSS-seat-test',
 where organization_id = '99000000-0000-4000-8000-000000000010'
   and plan_code = 'up_to_50';
 
+create temporary table paid_employee_seat_test_selected_subscription on commit drop as
+select
+  subscription.plan_code,
+  subscription.payment_status,
+  subscription.manual_access_override,
+  subscription.preinvoice_data
+from public.workspace_subscriptions as subscription
+where subscription.organization_id = '99000000-0000-4000-8000-000000000010'
+  and subscription.status = 'active'
+  and (subscription.starts_at is null or subscription.starts_at <= now())
+  and (subscription.ends_at is null or subscription.ends_at > now())
+  and (
+    subscription.manual_access_override
+    or not (
+      subscription.preinvoice_data ->> 'renewal' = 'true'
+      and subscription.payment_status = 'pending'
+    )
+  )
+  and (
+    subscription.manual_access_override
+    or not (
+      subscription.preinvoice_data ->> 'planChange' = 'true'
+      and subscription.payment_status = 'pending'
+      and coalesce(
+        nullif(subscription.preinvoice_data ->> 'dueDate', '')::timestamptz,
+        '-infinity'::timestamptz
+      ) <= now()
+    )
+  )
+order by
+  case
+    when subscription.preinvoice_data ->> 'planChange' = 'true'
+      and subscription.payment_status = 'paid'
+    then 0
+    when subscription.preinvoice_data ->> 'planChange' = 'true'
+      and subscription.payment_status = 'pending'
+      and nullif(subscription.preinvoice_data ->> 'dueDate', '')::timestamptz > now()
+    then 0
+    else 1
+  end,
+  subscription.manual_access_override desc,
+  subscription.created_at desc,
+  subscription.id desc
+limit 1;
+
 insert into public.organization_employees (
   employee_id, organization_id, auth_user_id, full_name, email, status, invited_at
 )
@@ -73,52 +118,18 @@ values (
   'emp-paid-seat-21'
 );
 
-with selected_subscription as (
-  select
-    subscription.plan_code,
-    subscription.payment_status,
-    subscription.manual_access_override,
-    subscription.preinvoice_data
-  from public.workspace_subscriptions as subscription
-  where subscription.organization_id = '99000000-0000-4000-8000-000000000010'
-    and (subscription.starts_at is null or subscription.starts_at <= now())
-    and (subscription.ends_at is null or subscription.ends_at > now())
-    and (
-      subscription.manual_access_override
-      or not (
-        subscription.preinvoice_data ->> 'renewal' = 'true'
-        and subscription.payment_status = 'pending'
-      )
-    )
-    and (
-      subscription.manual_access_override
-      or not (
-        subscription.preinvoice_data ->> 'planChange' = 'true'
-        and subscription.payment_status = 'pending'
-        and (subscription.preinvoice_data ->> 'dueDate')::timestamptz < now()
-      )
-    )
-  order by
-    case
-      when subscription.preinvoice_data ->> 'planChange' = 'true'
-        and subscription.payment_status in ('pending', 'paid')
-      then 0
-      else 1
-    end,
-    subscription.manual_access_override desc,
-    subscription.created_at desc,
-    subscription.id desc
-  limit 1
-)
 insert into paid_employee_seat_test_output
-select 8, coalesce(
+select 9, coalesce(
   format(
-    'DEBUG: selected_plan=%s; employee_limit=%s; payment_status=%s; manual_override=%s; due_date=%s; seat_21=%s',
+    'DEBUG: selected_plan=%s; employee_limit=%s; payment_status=%s; manual_override=%s; due_date=%s; pending_plan=%s; pending_status=%s; pending_due_date=%s; seat_21=%s',
     selected_subscription.plan_code,
     plan.employee_limit,
     selected_subscription.payment_status,
     selected_subscription.manual_access_override,
     selected_subscription.preinvoice_data ->> 'dueDate',
+    pending_subscription.plan_code,
+    pending_subscription.payment_status,
+    pending_subscription.preinvoice_data ->> 'dueDate',
     public.has_employee_subscription_seat(
       '99000000-0000-4000-8000-000000000010',
       'emp-paid-seat-21'
@@ -127,11 +138,14 @@ select 8, coalesce(
   'DEBUG: no eligible subscription row'
 )
 from (select 1) as seed
-left join selected_subscription on true
-left join public.subscription_plans as plan on plan.code = selected_subscription.plan_code;
+left join paid_employee_seat_test_selected_subscription as selected_subscription on true
+left join public.subscription_plans as plan on plan.code = selected_subscription.plan_code
+left join public.workspace_subscriptions as pending_subscription
+  on pending_subscription.organization_id = '99000000-0000-4000-8000-000000000010'
+  and pending_subscription.plan_code = 'up_to_50';
 
 insert into paid_employee_seat_test_output
-values (0, plan(7));
+values (0, plan(8));
 
 insert into paid_employee_seat_test_output
 select 1, ok(
@@ -139,7 +153,13 @@ select 1, ok(
   'the oldest invited employee has a seat during the temporary plan upgrade'
 );
 insert into paid_employee_seat_test_output
-select 2, ok(
+select 2, is(
+  (select plan_code from paid_employee_seat_test_selected_subscription),
+  'up_to_50',
+  'the pending plan change is selected before the paid manual override'
+);
+insert into paid_employee_seat_test_output
+select 3, ok(
   public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-21'),
   'the extra employee can use the seat during the five-day upgrade window'
 );
@@ -150,25 +170,25 @@ where organization_id = '99000000-0000-4000-8000-000000000010'
   and plan_code = 'up_to_50';
 
 insert into paid_employee_seat_test_output
-select 3, ok(
+select 4, ok(
   not public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-21'),
   'the newest employee loses the seat when the unpaid upgrade expires'
 );
 insert into paid_employee_seat_test_output
-select 4, ok(
+select 5, ok(
   public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-20'),
   'employees within the previously paid limit keep their seats'
 );
 
 select set_config('request.jwt.claim.sub', '99000000-0000-4000-8000-000000000001', true);
 insert into paid_employee_seat_test_output
-select 5, is(
+select 6, is(
   jsonb_array_length(public.get_employee_organizations()),
   0,
   'an employee whose seat is above the restored plan cannot load the company'
 );
 insert into paid_employee_seat_test_output
-select 6, throws_ok(
+select 7, throws_ok(
   $$select public.set_employee_organization('99000000-0000-4000-8000-000000000010')$$,
   'P0001',
   'Employee does not have an active subscription seat for this organization',
@@ -181,7 +201,7 @@ where organization_id = '99000000-0000-4000-8000-000000000010'
   and plan_code = 'up_to_50';
 
 insert into paid_employee_seat_test_output
-select 7, ok(
+select 8, ok(
   public.has_employee_subscription_seat('99000000-0000-4000-8000-000000000010', 'emp-paid-seat-21'),
   'confirming payment restores the extra employee seat'
 );
@@ -191,7 +211,7 @@ from (
   select test_order, tap_output
   from paid_employee_seat_test_output
   union all
-  select 9, summary.tap_output
+  select 10, summary.tap_output
   from finish() as summary(tap_output)
 ) as test_results
 order by test_results.test_order;
