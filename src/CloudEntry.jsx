@@ -933,8 +933,12 @@ async function invokeCreatorAssetMigration(body) {
 export default function CloudEntry({ onExit, onBackToLanding }) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=)/i.test(window.location.href);
-  const [authMode, setAuthMode] = useState(() => hasRecoveryLink() ? 'reset' : 'login');
+  const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=|token_hash=)/i.test(window.location.href);
+  const hasStoredRecovery = () => {
+    try { return window.sessionStorage.getItem('dsspro-password-recovery') === '1'; }
+    catch { return false; }
+  };
+  const [authMode, setAuthMode] = useState(() => hasRecoveryLink() || hasStoredRecovery() ? 'reset' : 'login');
   const [signupRole, setSignupRole] = useState('manager');
   const [workspace, setWorkspace] = useState(null);
   const [initialWorkspaceTab, setInitialWorkspaceTab] = useState('');
@@ -957,6 +961,11 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
 
   useEffect(() => {
     let active = true;
+    if (hasRecoveryLink()) {
+      try { window.sessionStorage.setItem('dsspro-password-recovery', '1'); }
+      catch {}
+      setAuthMode('reset');
+    }
     const exchangeRecoveryCode = async () => {
       const url = new URL(window.location.href);
       const code = url.searchParams.get('code');
@@ -982,6 +991,8 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
       }
       if (!active) return;
       if (error) {
+        try { window.sessionStorage.removeItem('dsspro-password-recovery'); }
+        catch {}
         setAuthMode('login');
         setErrorMessage(error.message || 'Atkūrimo nuoroda negalioja arba baigėsi jos galiojimo laikas.');
       } else {
@@ -1088,6 +1099,8 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
         setWorkspaceStatus('idle');
         setAuthMode('login');
         setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+        try { window.sessionStorage.removeItem('dsspro-password-recovery'); }
+        catch {}
         window.history.replaceState({}, document.title, window.location.pathname);
         setNotice('Slaptažodis pakeistas. Prisijunkite nauju slaptažodžiu.');
       } else if (authMode === 'signup') {
