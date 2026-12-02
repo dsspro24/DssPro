@@ -3,6 +3,7 @@ import { Cookie } from 'lucide-react';
 import { supabase } from './lib/supabase.js';
 import { PRIVACY_POLICY_VERSION } from './lib/legalVersions.js';
 import { COOKIE_CONSENT_VALIDITY_DAYS, getCookieConsentExpiry, hasUnexpiredCookieConsent } from './lib/cookieConsent.js';
+import { updateMetaPixelConsent } from './lib/metaPixel.js';
 
 const preferenceKey = 'dsspro-cookie-preferences-v1';
 
@@ -12,6 +13,7 @@ function readPreferences() {
     if (
       saved?.policyVersion === PRIVACY_POLICY_VERSION
       && typeof saved.analytics === 'boolean'
+      && typeof saved.marketing === 'boolean'
       && hasUnexpiredCookieConsent(saved)
     ) return saved;
 
@@ -58,6 +60,7 @@ export default function CookieConsent() {
   const [preferences, setPreferences] = useState(readPreferences);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [analyticsDraft, setAnalyticsDraft] = useState(false);
+  const [marketingDraft, setMarketingDraft] = useState(false);
   const [userId, setUserId] = useState('');
   const [syncError, setSyncError] = useState('');
 
@@ -83,6 +86,7 @@ export default function CookieConsent() {
   useEffect(() => {
     const openSettings = () => {
       setAnalyticsDraft(preferences?.analytics ?? false);
+      setMarketingDraft(preferences?.marketing ?? false);
       setSettingsOpen(true);
     };
     window.addEventListener('dsspro:open-cookie-settings', openSettings);
@@ -91,6 +95,10 @@ export default function CookieConsent() {
 
   useEffect(() => {
     updateGoogleConsent(preferences?.analytics === true);
+  }, [preferences]);
+
+  useEffect(() => {
+    updateMetaPixelConsent(preferences?.marketing === true);
   }, [preferences]);
 
   useEffect(() => {
@@ -126,6 +134,7 @@ export default function CookieConsent() {
       privacy_policy_version: preferences.policyVersion,
       accepted: true,
       analytics: preferences.analytics,
+      marketing: preferences.marketing,
       source: 'cookie_banner',
     }, { onConflict: 'id', ignoreDuplicates: true }).then(({ error }) => {
       if (!active) return;
@@ -140,10 +149,11 @@ export default function CookieConsent() {
     return () => { active = false; };
   }, [preferences, userId]);
 
-  const savePreferences = (analytics) => {
+  const savePreferences = (analytics, marketing) => {
     const next = {
       id: window.crypto.randomUUID(),
       analytics,
+      marketing,
       policyVersion: PRIVACY_POLICY_VERSION,
       savedAt: Date.now(),
     };
@@ -163,7 +173,7 @@ export default function CookieConsent() {
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-800"><Cookie size={20} /></span>
           <div>
             <h2 id="cookie-consent-title" className="text-xl font-bold">Slapukų pasirinkimai</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Būtini slapukai ir vietinė saugykla reikalingi prisijungimui, saugumui bei jūsų pasirinkimams išsaugoti. Analitika yra pasirenkama ir įjungiama tik jums sutikus. Sutikimas arba atsisakymas galioja {COOKIE_CONSENT_VALIDITY_DAYS} dienų; vėliau paprašysime pasirinkimą atnaujinti.</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Būtini slapukai ir vietinė saugykla reikalingi prisijungimui, saugumui bei jūsų pasirinkimams išsaugoti. Analitiniai ir rinkodaros slapukai yra pasirenkami ir įjungiami tik jums sutikus. Sutikimas arba atsisakymas galioja {COOKIE_CONSENT_VALIDITY_DAYS} dienų; vėliau paprašysime pasirinkimą atnaujinti.</p>
           </div>
         </div>
         <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
@@ -174,13 +184,17 @@ export default function CookieConsent() {
           <input type="checkbox" checked={analyticsDraft} onChange={(event) => setAnalyticsDraft(event.target.checked)} className="mt-0.5" />
           <span><strong className="block">Analitiniai („Google Tag Manager“)</strong><span className="text-slate-600">Leidžia rinkti svetainės naudojimo ir įrenginio duomenis. Sutikimas galioja 6 mėnesius (180 dienų), bet kada galite jį pakeisti.</span></span>
         </label>
+        <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+          <input type="checkbox" checked={marketingDraft} onChange={(event) => setMarketingDraft(event.target.checked)} className="mt-0.5" />
+          <span><strong className="block">Rinkodaros („Meta Pixel“ / „Facebook“)</strong><span className="text-slate-600">Tik sutikus įkeliamas „Meta Pixel“ ir siunčiama puslapio peržiūra reklamos kampanijoms matuoti. „Meta“ gali gauti puslapio, naršyklės ir įrenginio duomenis. Sutikimą bet kada galite pakeisti.</span></span>
+        </label>
         <p className="text-xs leading-5 text-slate-500">Prisijungusio naudotojo pasirinkimas įrašomas sutikimų žurnale ir saugomas 2 metus. Iki prisijungimo jis saugomas tik šioje naršyklėje, o prisijungus susiejamas su paskyra. Išsamiau: <a className="font-semibold text-emerald-800 underline" href="/privatumo-politika">Privatumo politika</a> ir <a className="font-semibold text-emerald-800 underline" href="/naudojimo-salygos">Naudojimo sąlygos</a>.</p>
         {syncError && <p role="alert" className="rounded-md bg-rose-50 p-3 text-xs text-rose-800">{syncError}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           {preferences && <button type="button" className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={() => setSettingsOpen(false)}>Uždaryti</button>}
-          <button type="button" className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={() => savePreferences(false)}>Tik būtini</button>
-          <button type="button" className="rounded-md border border-emerald-800 px-3 py-2 text-sm font-semibold text-emerald-900" onClick={() => savePreferences(analyticsDraft)}>Išsaugoti pasirinkimą</button>
-          <button type="button" className="rounded-md bg-emerald-800 px-3 py-2 text-sm font-semibold text-white" onClick={() => savePreferences(true)}>Sutikti su visais</button>
+          <button type="button" className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={() => savePreferences(false, false)}>Tik būtini</button>
+          <button type="button" className="rounded-md border border-emerald-800 px-3 py-2 text-sm font-semibold text-emerald-900" onClick={() => savePreferences(analyticsDraft, marketingDraft)}>Išsaugoti pasirinkimą</button>
+          <button type="button" className="rounded-md bg-emerald-800 px-3 py-2 text-sm font-semibold text-white" onClick={() => savePreferences(true, true)}>Sutikti su visais</button>
         </div>
       </section>
     </div>}

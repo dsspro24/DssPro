@@ -42,7 +42,7 @@ export default function PrivacyPolicy() {
         <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><ShieldCheck size={23} /></span>
         <div><p className="text-sm font-bold uppercase tracking-wide text-emerald-800">DSS Pro</p><h1 className="text-3xl font-black tracking-tight sm:text-4xl">Privatumo politika</h1></div>
       </div>
-      <p className="mt-4 text-sm text-slate-500">Versija {PRIVACY_POLICY_VERSION} · atnaujinta 2026 m. lapkričio 12 d.</p>
+      <p className="mt-4 text-sm text-slate-500">Versija {PRIVACY_POLICY_VERSION} · atnaujinta 2026 m. gruodžio 2 d.</p>
 
       <article className="mt-8 max-w-none space-y-8 text-base leading-7 text-slate-700">
         <section>
@@ -74,14 +74,17 @@ export default function PrivacyPolicy() {
             <li>Sistemai apsaugoti, sukčiavimui tirti ir paslaugos veikimui palaikyti – teisėtas interesas ir, kai taikoma, teisinė pareiga.</li>
             <li>Privalomų Naudojimo sąlygų sutikimo versijai ir laikui įrodyti – sutarties sudarymo bei teisinių reikalavimų administravimas.</li>
             <li>Pasirenkamai svetainės analitikai – jūsų atskiras sutikimas. Jo atsisakymas neturi riboti pagrindinių paslaugos funkcijų.</li>
+            <li>Pasirenkamai reklamos kampanijų analizei per „Meta Pixel“ – jūsų atskiras rinkodaros slapukų sutikimas. Jo atsisakymas neturi riboti pagrindinių paslaugos funkcijų.</li>
           </ul>
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-slate-950">4. „Google Tag Manager“ ir analitika</h2>
+          <h2 className="text-xl font-bold text-slate-950">4. „Google Tag Manager“, analitika ir „Meta Pixel“</h2>
           <p className="mt-2">Svetainėje naudojamas „Google Tag Manager“ konteineris <strong>GTM-NHTMXQTT</strong>. Jis gali įkelti „Google Analytics“ žymas pagal konteineryje nustatytą konfigūraciją. Šiame programos kode vardai, pavardės, el. pašto adresai, slaptažodžiai, PIN kodai, darbuotojų dokumentai ir testų duomenys nėra sąmoningai siunčiami į „Google Analytics“. Analitika įjungiama tik pasirinkus analitinius slapukus; atsisakius pasirinkimo, konteineris neįkeliamas.</p>
           <p className="mt-2">Jei sutinkate, „Google“ žymos gali tvarkyti puslapio adresą ir nukreipimo šaltinį, apsilankymo laiką, puslapio peržiūros ar kitus konteineryje įjungtus įvykius, apytikslę vietą, naršyklės, operacinės sistemos ir įrenginio charakteristikas bei pseudoniminius slapukų identifikatorius. „Google“ IP adresą gali naudoti ryšiui ir apytikslei vietai nustatyti; tikslus saugojimas priklauso nuo „Google“ produkto ir paskyros nustatymų. Analitikos pasirinkimas (sutikimas arba atsisakymas) galioja 6 mėnesius (180 dienų) nuo paskutinio pasirinkimo; jam pasibaigus vėl paprašysime pasirinkti. Faktinės žymos ir jų saugojimo terminai priklauso nuo GTM/Analytics administratoriaus konfigūracijos, kurią prieš paskelbiant šią politiką būtina patikrinti.</p>
-          <p className="mt-2">Analitikos sutikimą galite bet kada atšaukti pasirinkę „Slapukų nustatymai“ ir išvalydami naršyklės slapukus. Atšaukimas nekeičia ankstesnio tvarkymo teisėtumo ir nedaro įtakos būtinam prisijungimui.</p>
+          <p className="mt-2">„Meta Pixel“ („Facebook Pixel“) įkeliamas tik tada, kai slapukų lange atskirai sutinkate su rinkodaros slapukais. Sutikus, svetainė siunčia standartinį „PageView“ įvykį reklamos kampanijų veiksmingumui matuoti. Šio įvykio metu „Meta“ gali gauti peržiūrimo puslapio adresą, nukreipimo informaciją, IP adresą, naršyklės ir įrenginio duomenis bei „Meta Pixel“ slapukų identifikatorius, tokius kaip `_fbp` ar `_fbc`, jei jie yra. Šiame kode „Meta“ nesiunčiame paskyros vardo, el. pašto, PIN, darbuotojų dokumentų ar kitų programos formų duomenų. „Meta“ duomenis tvarko pagal savo privatumo ir slapukų taisykles.</p>
+          <p className="mt-2">Rinkodaros sutikimą galite bet kada atšaukti pasirinkę „Slapukų nustatymai“. Atšaukus, pikseliui perduodamas atsisakymas ir pašalinami svetainės srityje esantys `_fbp` bei `_fbc` slapukai, jei jie buvo sukurti. Atšaukimas nekeičia ankstesnio tvarkymo teisėtumo ir nedaro įtakos būtinam prisijungimui.</p>
+          <p className="mt-2">Analitikos ir rinkodaros pasirinkimai galioja 6 mėnesius (180 dienų) nuo paskutinio pasirinkimo; terminui pasibaigus vėl paprašysime pasirinkimą atnaujinti. Faktines „Google“ ir „Meta“ žymas, jų konfigūraciją ir saugojimo terminus reikia tikrinti atitinkamose paslaugų paskyrose.</p>
         </section>
 
         <section>
@@ -91,7 +94,8 @@ export default function PrivacyPolicy() {
               <thead className="bg-slate-50"><tr><th className="p-3">Kategorija</th><th className="p-3">Paskirtis</th><th className="p-3">Pasirinkimas</th></tr></thead>
               <tbody className="divide-y divide-slate-200">
                 <tr><td className="p-3 font-semibold">Būtini</td><td className="p-3">Prisijungimo sesija, saugumas, paslaugos ir jūsų sutikimo pasirinkimo išsaugojimas. Dalį būsenos programėlė saugo naršyklės vietinėje saugykloje.</td><td className="p-3">Visada aktyvūs</td></tr>
-                <tr><td className="p-3 font-semibold">Analitiniai</td><td className="p-3">Gali būti naudojami „Google Tag Manager“ ir jo įkeliamos žymos, įskaitant „Google Analytics“ slapukus, pvz., `_ga` ir `_ga_*`, jei jie įjungti GTM.</td><td className="p-3">Tik pasirinkus; 6 mėn. (180 d.)</td></tr>
+                <tr><td className="p-3 font-semibold">Analitiniai</td><td className="p-3">„Google Tag Manager“ ir jo įkeliamos žymos, įskaitant „Google Analytics“ slapukus, pvz., `_ga` ir `_ga_*`, jei jie įjungti GTM.</td><td className="p-3">Tik pasirinkus; 6 mėn. (180 d.)</td></tr>
+                <tr><td className="p-3 font-semibold">Rinkodaros</td><td className="p-3">„Meta Pixel“ („Facebook Pixel“) reklamos kampanijų veiksmingumui matuoti; gali būti naudojami `_fbp` ir `_fbc` slapukai.</td><td className="p-3">Tik pasirinkus; 6 mėn. (180 d.)</td></tr>
               </tbody>
             </table>
           </div>
@@ -104,6 +108,7 @@ export default function PrivacyPolicy() {
             <li>„Supabase“ – autentifikavimui, duomenų bazei, failų saugyklai ir serverinėms funkcijoms.</li>
             <li>„Vercel“ – svetainės talpinimui ir techninei infrastruktūrai.</li>
             <li>„Google“ – tik pasirinkus analitiką ir tik per aukščiau nurodytą GTM/Analytics konfigūraciją.</li>
+            <li>„Meta Platforms, Inc.“ („Facebook“) – tik pasirinkus rinkodaros slapukus ir tik „Meta Pixel“ perduodamam „PageView“ įvykiui apdoroti bei reklamos kampanijoms vertinti.</li>
             <li>„Resend“ – kai siunčiami sistemos el. laiškai, pvz., prenumeratos priminimai.</li>
           </ul>
           <p className="mt-2">Paslaugų teikėjai tvarko duomenis pagal savo sąlygas ir mūsų nurodymus, kai jie veikia kaip tvarkytojai. Jų infrastruktūra ar pagalba gali būti už Europos ekonominės erdvės ribų; tokiu atveju perdavimas turi būti grindžiamas taikytinais teisės aktais ir tinkamomis apsaugos priemonėmis. Konkrečias regionų ir perdavimo sąlygas reikia tikrinti paslaugų paskyrose bei sutartyse.</p>
@@ -127,8 +132,8 @@ export default function PrivacyPolicy() {
 
         <section>
           <h2 className="text-xl font-bold text-slate-950">10. Politikos pakeitimai ir kontaktai</h2>
-          <p className="mt-2">Atnaujinę šią politiką pakeisime versijos datą ir prireikus paprašysime iš naujo pasirinkti analitinius slapukus arba patvirtinti atnaujintas Naudojimo sąlygas. Dėl privatumo klausimų rašykite <a className="font-semibold text-emerald-800 underline" href={`mailto:${provider.contact_email || 'dsspro@inbox.lt'}`}>{provider.contact_email || 'dsspro@inbox.lt'}</a>.</p>
-          <p className="mt-2">Prieš skelbiant šią redakciją būtina užpildyti paslaugos teikėjo rekvizitus, GTM/GA4 naudojamų žymų sąrašą ir konkrečius duomenų saugojimo terminus bei gauti teisinę peržiūrą. Šis tekstas aprašo šiame kode nustatytą duomenų tvarkymą, bet savaime nėra teisinė konsultacija.</p>
+          <p className="mt-2">Atnaujinę šią politiką pakeisime versijos datą ir prireikus paprašysime iš naujo pasirinkti analitinius bei rinkodaros slapukus arba patvirtinti atnaujintas Naudojimo sąlygas. Dėl privatumo klausimų rašykite <a className="font-semibold text-emerald-800 underline" href={`mailto:${provider.contact_email || 'dsspro@inbox.lt'}`}>{provider.contact_email || 'dsspro@inbox.lt'}</a>.</p>
+          <p className="mt-2">Prieš skelbiant šią redakciją būtina patikrinti paslaugos teikėjo rekvizitus, GTM/GA4 ir „Meta Pixel“ nustatymus, duomenų saugojimo terminus bei gauti teisinę peržiūrą. Šis tekstas aprašo šiame kode nustatytą duomenų tvarkymą, bet savaime nėra teisinė konsultacija.</p>
         </section>
       </article>
     </main>

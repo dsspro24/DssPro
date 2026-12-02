@@ -70,13 +70,14 @@ export default function PrivacyConsentAdmin() {
     {!loading && !error && !records.length && <p className="rounded-lg border border-dashed border-slate-300 p-5 text-sm text-slate-600">Sutikimų įrašų dar nėra. Pritaikykite privatumo migraciją ir nauji registracijos / prisijungusių naudotojų pasirinkimai bus registruojami.</p>}
     {!loading && !error && records.length > 0 && <>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full min-w-[48rem] text-left text-sm">
-          <thead className="bg-slate-50"><tr>{['Naudotojas', 'Įrašas', 'Versija', 'Analitika', 'Užregistruota'].map((heading) => <th key={heading} className="px-3 py-2 font-semibold">{heading}</th>)}</tr></thead>
+        <table className="w-full min-w-[56rem] text-left text-sm">
+          <thead className="bg-slate-50"><tr>{['Naudotojas', 'Įrašas', 'Versija', 'Analitika', 'Rinkodara (Meta/Facebook)', 'Užregistruota'].map((heading) => <th key={heading} className="px-3 py-2 font-semibold">{heading}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-100">{records.map((record) => <tr key={record.id}>
             <td className="px-3 py-2"><strong className="block">{record.full_name || '—'}</strong><span className="text-xs text-slate-500">{record.email || 'Paskyra ištrinta'}</span></td>
             <td className="px-3 py-2">{record.consent_type === 'terms' ? 'Naudojimo sąlygos' : 'Slapukų pasirinkimas'}</td>
             <td className="px-3 py-2">{record.consent_type === 'terms' ? `Sąlygos ${record.terms_version} · Privatumas ${record.privacy_policy_version}` : `Privatumas ${record.privacy_policy_version}`}</td>
             <td className="px-3 py-2">{record.consent_type === 'cookies' ? record.analytics ? 'Sutiko' : 'Atsisakė' : '—'}</td>
+            <td className="px-3 py-2">{record.consent_type !== 'cookies' ? '—' : record.marketing === null ? 'Senas įrašas' : record.marketing ? 'Sutiko' : 'Atsisakė'}</td>
             <td className="px-3 py-2">{formatDate(record.recorded_at)}</td>
           </tr>)}</tbody>
         </table>
