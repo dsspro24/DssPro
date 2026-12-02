@@ -955,9 +955,14 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
 
   useEffect(() => {
     let active = true;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthMode('reset');
+        setErrorMessage('');
+        setNotice('');
+      }
       if (!nextSession) {
         setWorkspace(null);
         setWorkspaceStatus('idle');
@@ -1023,7 +1028,27 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
     setNotice('');
     setSubmitting(true);
     try {
-      if (authMode === 'signup') {
+      if (authMode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(form.email.trim(), {
+          redirectTo: window.location.origin,
+        });
+        if (error) throw error;
+        setNotice('Jei toks el. pašto adresas yra registruotas, išsiuntėme slaptažodžio atkūrimo nuorodą.');
+        setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+      } else if (authMode === 'reset') {
+        if (form.password.length < 8 || form.password !== form.confirmPassword) {
+          throw new Error('Slaptažodis turi būti bent 8 simbolių, o abu įrašai turi sutapti.');
+        }
+        const { error } = await supabase.auth.updateUser({ password: form.password });
+        if (error) throw error;
+        await supabase.auth.signOut();
+        setSession(null);
+        setWorkspace(null);
+        setWorkspaceStatus('idle');
+        setAuthMode('login');
+        setForm((current) => ({ ...current, password: '', confirmPassword: '' }));
+        setNotice('Slaptažodis pakeistas. Prisijunkite nauju slaptažodžiu.');
+      } else if (authMode === 'signup') {
         if (!legalTermsAccepted) {
           throw new Error('Norėdami sukurti paskyrą, sutikite su Naudojimo sąlygomis ir patvirtinkite, kad susipažinote su Privatumo politika.');
         }
@@ -1443,11 +1468,26 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
   if (!authReady) {
     return <main className="grid min-h-screen place-items-center bg-slate-100 px-4"><p className="text-sm text-slate-600">Tikrinama prisijungimo būsena…</p></main>;
   }
-  if (session && (workspaceStatus === 'idle' || workspaceStatus === 'loading')) {
+  if (authMode === 'reset') {
+    return <main className="grid min-h-screen place-items-center bg-slate-100 px-4 py-10 text-slate-900">
+      <section className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 className="text-xl font-bold">Nustatykite naują slaptažodį</h1>
+        <p className="mt-2 text-sm text-slate-600">Įveskite ir patvirtinkite naują slaptažodį.</p>
+        <form onSubmit={handleAuth} className="mt-5 space-y-4">
+          <label className="block text-sm font-medium">Naujas slaptažodis<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete="new-password" minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /></label>
+          <label className="block text-sm font-medium">Pakartokite slaptažodį<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete="new-password" minLength={8} value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} required /></label>
+          <button className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50" disabled={submitting}><LogIn size={16} />{submitting ? 'Keičiamas…' : 'Pakeisti slaptažodį'}</button>
+        </form>
+        {notice && <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
+        {errorMessage && <p role="alert" className="mt-4 rounded-md bg-rose-50 p-3 text-sm text-rose-800">{errorMessage}</p>}
+      </section>
+    </main>;
+  }
+  if (authMode !== 'reset' && session && (workspaceStatus === 'idle' || workspaceStatus === 'loading')) {
     return <main className="grid min-h-screen place-items-center bg-slate-100 px-4"><div role="status" className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-5 py-4 text-sm text-slate-700 shadow-sm"><span className="size-4 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" aria-hidden="true" /><span><strong className="block text-slate-900">Prisijungta</strong><span className="text-slate-500">Kraunama jūsų darbo sritis…</span></span></div></main>;
   }
 
-  if (session && workspaceStatus === 'ready' && workspace) {
+  if (authMode !== 'reset' && session && workspaceStatus === 'ready' && workspace) {
     if (workspace.creator && creatorPreviewLoading) {
       return <main className="grid min-h-screen place-items-center bg-slate-100 px-4"><p className="text-sm text-slate-600">Įkeliama pasirinktos įmonės darbo vieta…</p></main>;
     }
@@ -1582,21 +1622,26 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
         <button type="button" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700" onClick={() => { setErrorMessage(''); setWorkspaceStatus('idle'); setWorkspaceLoadAttempt((attempt) => attempt + 1); }}>Bandyti dar kartą</button>
         <button type="button" className="mt-3 w-full rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold" onClick={signOut}>Atsijungti</button>
       </> : <>
-        <h1 className="text-xl font-bold">{authMode === 'signup' ? signupRole === 'manager' ? 'Sukurkite vadovo paskyrą' : 'Sukurkite DSS specialisto paskyrą' : 'Prisijunkite'}</h1>{authMode === 'signup' && <p className="mt-1 text-sm text-slate-600">{signupRole === 'manager' ? 'Patvirtinus el. paštą galėsite sukurti įmonės paskyrą.' : 'Patvirtinę el. paštą iškart galėsite naudotis DSS specialisto paskyra. Įmonės duomenų įvesti nereikia; vadovų kvietimus priimsite prisijungę.'}</p>}
+        <h1 className="text-xl font-bold">{authMode === 'signup' ? signupRole === 'manager' ? 'Sukurkite vadovo paskyrą' : 'Sukurkite DSS specialisto paskyrą' : authMode === 'forgot' ? 'Atkurkite slaptažodį' : authMode === 'reset' ? 'Nustatykite naują slaptažodį' : 'Prisijunkite'}</h1>{authMode === 'signup' && <p className="mt-1 text-sm text-slate-600">{signupRole === 'manager' ? 'Patvirtinus el. paštą galėsite sukurti įmonės paskyrą.' : 'Patvirtinę el. paštą iškart galėsite naudotis DSS specialisto paskyra. Įmonės duomenų įvesti nereikia; vadovų kvietimus priimsite prisijungę.'}</p>}
+        {authMode === 'forgot' && <p className="mt-2 text-sm text-slate-600">Įveskite paskyros el. pašto adresą. Jei jis registruotas, atsiųsime slaptažodžio atkūrimo nuorodą.</p>}
+        {authMode === 'reset' && <p className="mt-2 text-sm text-slate-600">Įveskite ir patvirtinkite naują slaptažodį.</p>}
         {authMode === 'signup' && <div className="mt-4 grid grid-cols-2 gap-2 rounded-md bg-slate-100 p-1 text-xs font-semibold"><button type="button" className={`rounded px-2 py-2 ${signupRole === 'manager' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`} onClick={() => setSignupRole('manager')}>Vadovo paskyra</button><button type="button" className={`rounded px-2 py-2 ${signupRole === 'dss_specialist' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`} onClick={() => setSignupRole('dss_specialist')}>DSS specialisto paskyra</button></div>}
         <form onSubmit={handleAuth} className="mt-5 space-y-4">
           {authMode === 'signup' && <label className="block text-sm font-medium">Vardas ir pavardė<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" autoComplete="name" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} required /></label>}
-          <label className="block text-sm font-medium">El. paštas<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required /></label>
-          <label className="block text-sm font-medium">Slaptažodis<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /></label>
+          {authMode !== 'reset' && <label className="block text-sm font-medium">El. paštas<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required /></label>}
+          {authMode !== 'forgot' && <label className="block text-sm font-medium">Slaptažodis<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} minLength={8} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required /></label>}
+          {authMode === 'reset' && <label className="block text-sm font-medium">Pakartokite slaptažodį<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" autoComplete="new-password" minLength={8} value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} required /></label>}
+          {authMode === 'login' && <button type="button" className="block text-sm font-semibold text-emerald-800 hover:text-emerald-950" onClick={() => { setAuthMode('forgot'); setErrorMessage(''); setNotice(''); }}>Pamiršau slaptažodį</button>}
           {authMode === 'signup' && <>
             <label className="block text-sm font-medium">Pasirašymo PIN (4 skaitmenys)<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} pattern="[0-9]{4}" value={form.signingPin} onChange={(event) => setForm({ ...form, signingPin: event.target.value })} required /></label>
             <label className="block text-sm font-medium">Pakartokite pasirašymo PIN<input className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" type="password" inputMode="numeric" autoComplete="new-password" maxLength={4} pattern="[0-9]{4}" value={form.confirmSigningPin} onChange={(event) => setForm({ ...form, confirmSigningPin: event.target.value })} required /></label>
             <label className="flex items-start gap-2 text-sm leading-5 text-slate-600"><input className="mt-1" type="checkbox" checked={legalTermsAccepted} onChange={(event) => setLegalTermsAccepted(event.target.checked)} required /><span>Sutinku su <a className="font-semibold text-emerald-800 underline" href="/naudojimo-salygos" target="_blank" rel="noreferrer">Naudojimo sąlygomis</a> ir patvirtinu, kad susipažinau su <a className="font-semibold text-emerald-800 underline" href="/privatumo-politika" target="_blank" rel="noreferrer">Privatumo politika</a>. Tai nėra sutikimas analitiniams slapukams.</span></label>
           </>}
-          <button className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50" disabled={submitting}>{authMode === 'signup' ? <UserPlus size={16} /> : <LogIn size={16} />}{submitting ? 'Vykdoma…' : authMode === 'signup' ? 'Sukurti paskyrą' : 'Prisijungti'}</button>
+          <button className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50" disabled={submitting}>{authMode === 'signup' ? <UserPlus size={16} /> : <LogIn size={16} />}{submitting ? 'Vykdoma…' : authMode === 'signup' ? 'Sukurti paskyrą' : authMode === 'forgot' ? 'Siųsti atkūrimo nuorodą' : authMode === 'reset' ? 'Pakeisti slaptažodį' : 'Prisijungti'}</button>
         </form>
-        {onBackToLanding ? <button type="button" className="mt-4 w-full text-sm font-semibold text-emerald-800 hover:text-emerald-950" onClick={onBackToLanding}>Pasirinkti planą ir registruotis</button>
-          : <button type="button" className="mt-4 w-full text-sm font-semibold text-emerald-800 hover:text-emerald-950" onClick={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setErrorMessage(''); setNotice(''); }}>{authMode === 'signup' ? 'Jau turite paskyrą? Prisijunkite' : 'Neturite paskyros? Registruokitės'}</button>}
+        {(authMode === 'forgot' || authMode === 'reset') ? <button type="button" className="mt-4 w-full text-sm font-semibold text-emerald-800 hover:text-emerald-950" onClick={() => { setAuthMode('login'); setErrorMessage(''); setNotice(''); setForm((current) => ({ ...current, password: '', confirmPassword: '' })); }}>Grįžti į prisijungimą</button>
+          : onBackToLanding ? <button type="button" className="mt-4 w-full text-sm font-semibold text-emerald-800 hover:text-emerald-950" onClick={onBackToLanding}>Pasirinkti planą ir registruotis</button>
+            : <button type="button" className="mt-4 w-full text-sm font-semibold text-emerald-800 hover:text-emerald-950" onClick={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setErrorMessage(''); setNotice(''); }}>{authMode === 'signup' ? 'Jau turite paskyrą? Prisijunkite' : 'Neturite paskyros? Registruokitės'}</button>}
       </>}
       {notice && <p role="status" className="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
       {errorMessage && workspaceStatus !== 'error' && <p role="alert" className="mt-4 rounded-md bg-rose-50 p-3 text-sm text-rose-800">{errorMessage}</p>}
