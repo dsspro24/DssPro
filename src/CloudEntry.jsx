@@ -960,16 +960,35 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
     const exchangeRecoveryCode = async () => {
       const url = new URL(window.location.href);
       const code = url.searchParams.get('code');
-      if (!code || recoveryCodeExchangeStartedFor.current === code) return;
-      recoveryCodeExchangeStartedFor.current = code;
+      const tokenHash = url.searchParams.get('token_hash');
+      const hashParams = new URLSearchParams(url.hash.replace(/^#/, '').replace(/^\/?/, ''));
+      const recoveryType = hashParams.get('type') === 'recovery'
+        || url.searchParams.get('type') === 'recovery';
+      const recoveryKey = code || tokenHash || (recoveryType ? 'recovery-hash' : '');
+      if (!recoveryKey || recoveryCodeExchangeStartedFor.current === recoveryKey) return;
+      recoveryCodeExchangeStartedFor.current = recoveryKey;
       setAuthMode('reset');
-      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      let error = null;
+      if (code) {
+        ({ error } = await supabase.auth.exchangeCodeForSession(code));
+      } else if (tokenHash) {
+        ({ error } = await supabase.auth.verifyOtp({
+          type: 'recovery',
+          token_hash: tokenHash,
+        }));
+      } else if (recoveryType) {
+        setAuthMode('reset');
+        return;
+      }
       if (!active) return;
       if (error) {
         setAuthMode('login');
         setErrorMessage(error.message || 'Atkūrimo nuoroda negalioja arba baigėsi jos galiojimo laikas.');
       } else {
         url.searchParams.delete('code');
+        url.searchParams.delete('token_hash');
+        url.searchParams.delete('type');
+        url.hash = '';
         window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
       }
     };
