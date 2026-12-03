@@ -930,7 +930,7 @@ async function invokeCreatorAssetMigration(body) {
   return result;
 }
 
-export default function CloudEntry({ onExit, onBackToLanding }) {
+export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetComplete }) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=|token_hash=|password_reset=)/i.test(window.location.href);
@@ -1006,7 +1006,7 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
-      if (event === 'PASSWORD_RECOVERY' || hasRecoveryLink()) {
+      if (event === 'PASSWORD_RECOVERY' || (event !== 'SIGNED_OUT' && hasRecoveryLink())) {
         setAuthMode('reset');
         setErrorMessage('');
         setNotice('');
@@ -1093,6 +1093,7 @@ export default function CloudEntry({ onExit, onBackToLanding }) {
         }
         const { error } = await supabase.auth.updateUser({ password: form.password });
         if (error) throw error;
+        onPasswordResetComplete?.();
         await supabase.auth.signOut();
         setSession(null);
         setWorkspace(null);
