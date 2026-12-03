@@ -954,7 +954,7 @@ export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetCom
   const [submitting, setSubmitting] = useState(false);
   const [legalTermsAccepted, setLegalTermsAccepted] = useState(false);
   const assetMigrationStartedFor = useRef('');
-  const recoveryCodeExchangeStartedFor = useRef('');
+  const recoveryTokenVerificationStartedFor = useRef('');
   const organizationResourcePresets = normalizeOrganizationResourcePresets(
     workspace?.catalog?.organizationResourcePresets ?? defaultOrganizationResourcePresets,
   );
@@ -966,29 +966,16 @@ export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetCom
       catch {}
       setAuthMode('reset');
     }
-    const exchangeRecoveryCode = async () => {
+    const verifyRecoveryTokenHash = async () => {
       const url = new URL(window.location.href);
-      const code = url.searchParams.get('code');
       const tokenHash = url.searchParams.get('token_hash');
-      const hashParams = new URLSearchParams(url.hash.replace(/^#/, '').replace(/^\/?/, ''));
-      const recoveryType = hashParams.get('type') === 'recovery'
-        || url.searchParams.get('type') === 'recovery';
-      const recoveryKey = code || tokenHash || (recoveryType ? 'recovery-hash' : '');
-      if (!recoveryKey || recoveryCodeExchangeStartedFor.current === recoveryKey) return;
-      recoveryCodeExchangeStartedFor.current = recoveryKey;
+      if (!tokenHash || recoveryTokenVerificationStartedFor.current === tokenHash) return;
+      recoveryTokenVerificationStartedFor.current = tokenHash;
       setAuthMode('reset');
-      let error = null;
-      if (code) {
-        ({ error } = await supabase.auth.exchangeCodeForSession(code));
-      } else if (tokenHash) {
-        ({ error } = await supabase.auth.verifyOtp({
-          type: 'recovery',
-          token_hash: tokenHash,
-        }));
-      } else if (recoveryType) {
-        setAuthMode('reset');
-        return;
-      }
+      const { error } = await supabase.auth.verifyOtp({
+        type: 'recovery',
+        token_hash: tokenHash,
+      });
       if (!active) return;
       if (error) {
         try { window.sessionStorage.removeItem('dsspro-password-recovery'); }
@@ -1025,7 +1012,7 @@ export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetCom
       }
       setAuthReady(true);
     });
-    void exchangeRecoveryCode();
+    void verifyRecoveryTokenHash();
     return () => {
       active = false;
       subscription.unsubscribe();
