@@ -930,7 +930,12 @@ async function invokeCreatorAssetMigration(body) {
   return result;
 }
 
-export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetComplete }) {
+export default function CloudEntry({
+  onExit,
+  onBackToLanding,
+  onPasswordResetComplete,
+  passwordRecoveryFlow = false,
+}) {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const hasRecoveryLink = () => /[?&#](type=recovery|code=|access_token=|token_hash=|password_reset=)/i.test(window.location.href);
@@ -938,7 +943,7 @@ export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetCom
     try { return window.sessionStorage.getItem('dsspro-password-recovery') === '1'; }
     catch { return false; }
   };
-  const [authMode, setAuthMode] = useState(() => hasRecoveryLink() || hasStoredRecovery() ? 'reset' : 'login');
+  const [authMode, setAuthMode] = useState(() => passwordRecoveryFlow || hasRecoveryLink() || hasStoredRecovery() ? 'reset' : 'login');
   const [signupRole, setSignupRole] = useState('manager');
   const [workspace, setWorkspace] = useState(null);
   const [initialWorkspaceTab, setInitialWorkspaceTab] = useState('');
@@ -961,6 +966,7 @@ export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetCom
 
   useEffect(() => {
     let active = true;
+    if (passwordRecoveryFlow) setAuthMode('reset');
     if (hasRecoveryLink()) {
       try { window.sessionStorage.setItem('dsspro-password-recovery', '1'); }
       catch {}
@@ -997,6 +1003,10 @@ export default function CloudEntry({ onExit, onBackToLanding, onPasswordResetCom
         setAuthMode('reset');
         setErrorMessage('');
         setNotice('');
+      }
+      if (event === 'PASSWORD_RECOVERY') {
+        try { window.sessionStorage.setItem('dsspro-password-recovery', '1'); }
+        catch {}
       }
       if (!nextSession) {
         setWorkspace(null);

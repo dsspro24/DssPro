@@ -86,12 +86,17 @@ function CloudLandingGate() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [showAuthAfterRecovery, setShowAuthAfterRecovery] = useState(false);
+  const [passwordRecoveryFlow, setPasswordRecoveryFlow] = useState(
+    () => new URLSearchParams(window.location.search).get('password_reset') === '1',
+  );
   const hasRecoveryLink = /[?&#](type=recovery|code=|access_token=|token_hash=|password_reset=)/i.test(window.location.href);
 
   useEffect(() => {
     let active = true;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (active) setSession(nextSession);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecoveryFlow(true);
     });
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
@@ -105,13 +110,18 @@ function CloudLandingGate() {
   }, []);
 
   if (!authReady) return <main className="grid min-h-screen place-items-center bg-slate-100 px-4"><p className="text-sm text-slate-600">Jungiama prie DSS Pro…</p></main>;
-  return session || hasRecoveryLink || showAuthAfterRecovery
+  return session || hasRecoveryLink || passwordRecoveryFlow || showAuthAfterRecovery
     ? <CloudEntry
       onExit={() => {
         setSession(null);
         setShowAuthAfterRecovery(false);
+        setPasswordRecoveryFlow(false);
       }}
-      onPasswordResetComplete={() => setShowAuthAfterRecovery(true)}
+      onPasswordResetComplete={() => {
+        setShowAuthAfterRecovery(true);
+        setPasswordRecoveryFlow(false);
+      }}
+      passwordRecoveryFlow={passwordRecoveryFlow}
     />
     : <DemoApp cloudMode />;
 }
