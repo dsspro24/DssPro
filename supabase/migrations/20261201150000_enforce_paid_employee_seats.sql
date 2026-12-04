@@ -92,9 +92,15 @@ $$;
 revoke all on function public.require_current_employee_subscription_seat() from public, anon;
 grant execute on function public.require_current_employee_subscription_seat() to authenticated;
 
-alter function public.get_employee_aap_issuances() rename to get_employee_aap_issuances_internal;
+do $$
+begin
+  if to_regprocedure('public.get_employee_aap_issuances_internal()') is null then
+    execute 'alter function public.get_employee_aap_issuances() rename to get_employee_aap_issuances_internal';
+  end if;
+end;
+$$;
 revoke all on function public.get_employee_aap_issuances_internal() from public, anon, authenticated;
-create function public.get_employee_aap_issuances()
+create or replace function public.get_employee_aap_issuances()
 returns jsonb
 language plpgsql
 stable
@@ -108,9 +114,15 @@ end;
 $$;
 grant execute on function public.get_employee_aap_issuances() to authenticated;
 
-alter function public.get_employee_commission_invitations() rename to get_employee_commission_invitations_internal;
+do $$
+begin
+  if to_regprocedure('public.get_employee_commission_invitations_internal()') is null then
+    execute 'alter function public.get_employee_commission_invitations() rename to get_employee_commission_invitations_internal';
+  end if;
+end;
+$$;
 revoke all on function public.get_employee_commission_invitations_internal() from public, anon, authenticated;
-create function public.get_employee_commission_invitations()
+create or replace function public.get_employee_commission_invitations()
 returns jsonb
 language plpgsql
 stable
@@ -124,9 +136,15 @@ end;
 $$;
 grant execute on function public.get_employee_commission_invitations() to authenticated;
 
-alter function public.get_employee_protocol_commission_tasks() rename to get_employee_protocol_commission_tasks_internal;
+do $$
+begin
+  if to_regprocedure('public.get_employee_protocol_commission_tasks_internal()') is null then
+    execute 'alter function public.get_employee_protocol_commission_tasks() rename to get_employee_protocol_commission_tasks_internal';
+  end if;
+end;
+$$;
 revoke all on function public.get_employee_protocol_commission_tasks_internal() from public, anon, authenticated;
-create function public.get_employee_protocol_commission_tasks()
+create or replace function public.get_employee_protocol_commission_tasks()
 returns jsonb
 language plpgsql
 stable
@@ -140,9 +158,15 @@ end;
 $$;
 grant execute on function public.get_employee_protocol_commission_tasks() to authenticated;
 
-alter function public.get_employee_protocol_commission_status() rename to get_employee_protocol_commission_status_internal;
+do $$
+begin
+  if to_regprocedure('public.get_employee_protocol_commission_status_internal()') is null then
+    execute 'alter function public.get_employee_protocol_commission_status() rename to get_employee_protocol_commission_status_internal';
+  end if;
+end;
+$$;
 revoke all on function public.get_employee_protocol_commission_status_internal() from public, anon, authenticated;
-create function public.get_employee_protocol_commission_status()
+create or replace function public.get_employee_protocol_commission_status()
 returns jsonb
 language plpgsql
 stable
@@ -156,9 +180,15 @@ end;
 $$;
 grant execute on function public.get_employee_protocol_commission_status() to authenticated;
 
-alter function public.get_employee_sequence_number() rename to get_employee_sequence_number_internal;
+do $$
+begin
+  if to_regprocedure('public.get_employee_sequence_number_internal()') is null then
+    execute 'alter function public.get_employee_sequence_number() rename to get_employee_sequence_number_internal';
+  end if;
+end;
+$$;
 revoke all on function public.get_employee_sequence_number_internal() from public, anon, authenticated;
-create function public.get_employee_sequence_number()
+create or replace function public.get_employee_sequence_number()
 returns integer
 language plpgsql
 stable

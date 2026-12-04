@@ -110,6 +110,7 @@ as $$
 $$;
 
 drop function if exists public.finish_subscription_expiration_reminder(uuid, boolean);
+drop function if exists public.finish_subscription_expiration_reminder(uuid, integer, boolean);
 
 create function public.finish_subscription_expiration_reminder(
   input_subscription_id uuid,

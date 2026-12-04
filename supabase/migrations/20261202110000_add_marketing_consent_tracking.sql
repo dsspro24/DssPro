@@ -1,7 +1,20 @@
 alter table public.privacy_consent_records
-  add column marketing boolean,
-  add constraint privacy_consent_records_marketing_type_check
-    check (marketing is null or consent_type = 'cookies');
+  add column if not exists marketing boolean;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'privacy_consent_records_marketing_type_check'
+      and conrelid = 'public.privacy_consent_records'::regclass
+  ) then
+    alter table public.privacy_consent_records
+      add constraint privacy_consent_records_marketing_type_check
+        check (marketing is null or consent_type = 'cookies');
+  end if;
+end;
+$$;
 
 drop policy "Users can record their own cookie preferences" on public.privacy_consent_records;
 
