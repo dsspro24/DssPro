@@ -527,12 +527,13 @@ function DemoApp({ cloudMode = false }) {
                 <p className="text-sm font-bold uppercase tracking-wider text-emerald-800">DSS Pro galimybės</p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Kasdieniai saugos procesai vienoje vietoje</h2>
               </div>
-              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 {[
-                  { icon: BookOpen, title: 'Žurnalai ir parašai', text: 'Tvarkykite instruktažų žurnalus ir rinkite dalyvių parašus PIN kodu.' },
-                  { icon: Award, title: 'Instruktažai ir testai', text: 'Priskirkite darbuotojams mokymų medžiagą bei žinių patikrinimus.' },
-                  { icon: Shirt, title: 'Darbuotojų kortelės', text: 'Vienoje vietoje peržiūrėkite darbuotojo duomenis ir AAP dydžius.' },
-                  { icon: FileBarChart, title: 'Būsenos ir dokumentai', text: 'Stebėkite užduočių eigą, peržiūrėkite įrašus ir atsisiųskite PDF.' },
+                  { icon: BookOpen, title: 'Žurnalai ir parašai', text: 'Tvarkykite elektroninius instruktažų žurnalus, rinkite darbuotojų PIN patvirtinimus ir stebėkite pasirašymo būsenas.' },
+                  { icon: Award, title: 'Instruktavimai ir testai', text: 'Priskirkite darbuotojams instrukcijas, mokymų medžiagą bei žinių patikrinimus ir stebėkite jų atlikimą.' },
+                  { icon: Shirt, title: 'Darbuotojų kortelės', text: 'Tvarkykite AAP išdavimo apskaitą, darbo drabužių ir avalynės dydžius bei išduotų priemonių terminus.' },
+                  { icon: FileBarChart, title: 'Būsenos ir dokumentai', text: 'Stebėkite užduočių eigą ir parašus, peržiūrėkite įrašus bei atsisiųskite dokumentus PDF formatu.' },
+                  { icon: BellRing, title: 'Terminų ir priminimų kontrolė', text: 'Gaukite sistemos pranešimą likus 14 dienų iki medicininio pažymėjimo galiojimo pabaigos. Stebėkite periodinių instruktavimų terminus ir būsenas.' },
                 ].map(({ icon: Icon, title, text }) => (
                   <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                     <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Icon size={21} /></span>
@@ -682,7 +683,7 @@ function DemoApp({ cloudMode = false }) {
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">Ar DSS Pro galiu naudoti vietoje popierinių žurnalų?<ChevronRight size={18} className="shrink-0 text-emerald-800 transition group-open:rotate-90" /></summary>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">DSS Pro leidžia pildyti žurnalus elektroniniu būdu, rinkti PIN parašus ir atsisiųsti dokumentus PDF formatu. Įmonės dokumentų archyvas pasiekiamas galiojant prenumeratai, o jai pasibaigus dar 2 mėnesius lieka tik peržiūros prieiga. Ar konkrečiam dokumentui pakanka elektroninio formato, priklauso nuo jam taikomų teisės aktų reikalavimų.</p>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">DSS Pro leidžia pildyti žurnalus elektroniniu būdu, rinkti PIN parašus ir atsisiųsti dokumentus PDF formatu. Įmonės dokumentų archyvas pasiekiamas galiojant prenumeratai, o jai pasibaigus dar 2 mėnesius lieka tik peržiūros prieiga. Ar konkrečiam dokumentui pakanka elektroninio formato, priklauso nuo jam taikomų teisės aktų reikalavimų. Daugiau apie elektroninius žurnalus ir VDI patikrinimą skaitykite <a className="font-semibold text-emerald-800 underline" href="/tinklarastis/elektroniniai-dss-zurnalai-pin-parasai-vdi-patikrinimas">straipsnyje apie elektroninius DSS žurnalus ir PIN parašus</a>.</p>
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">Ar darbuotojas gali būti pakviestas į kelias įmones?<ChevronRight size={18} className="shrink-0 text-emerald-800 transition group-open:rotate-90" /></summary>

@@ -14,6 +14,8 @@ test('homepage has crawlable semantic content in the initial HTML', () => {
 
   assert.match(html, /<div id="root">[\s\S]*?<h1[^>]*>Elektroniniai darbų saugos žurnalai ir darbuotojų instruktavimas internetu<\/h1>/);
   assert.match(html, /<h2>DSS Pro galimybės: žurnalai, instruktavimai ir dokumentai<\/h2>/);
+  assert.match(html, /<strong>Terminų ir priminimų kontrolė:<\/strong>/);
+  assert.match(html, /href="\/tinklarastis\/elektroniniai-dss-zurnalai-pin-parasai-vdi-patikrinimas"/);
   assert.match(html, /<h2>Dažniausiai užduodami klausimai apie DSS Pro<\/h2>/);
   assert.match(html, /<a href="\/apie-mus">Apie DSS Pro<\/a>/);
 });
