@@ -226,6 +226,12 @@ export default function RoiCalculator() {
               <p className="mt-4 text-xs leading-5 text-emerald-100/90">
                 ROI = (sutaupyto administracinio laiko vertė − metinė plano kaina) ÷ metinė plano kaina.
               </p>
+              <a
+                href={`/?plan=${encodeURIComponent(result.plan.code)}#kainos`}
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#20e090] px-4 py-3.5 text-sm font-black text-[#0c4a3b] shadow-md transition hover:bg-[#1bc880] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c4a3b]"
+              >
+                Išbandyti pasirinktą planą <ArrowRight size={17} aria-hidden="true" />
+              </a>
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

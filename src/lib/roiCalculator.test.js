@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculateRoi, getRoiPlan, ROI_DEFAULTS } from './roiCalculator.js';
-import { SUBSCRIPTION_PLANS } from './subscriptionPricing.js';
+import { getRequestedSubscriptionPlanCode, SUBSCRIPTION_PLANS } from './subscriptionPricing.js';
 
 test('ROI plans switch at the configured employee limits', () => {
   SUBSCRIPTION_PLANS.forEach((plan, index) => {
@@ -11,6 +11,12 @@ test('ROI plans switch at the configured employee limits', () => {
     }
   });
   assert.throws(() => getRoiPlan(SUBSCRIPTION_PLANS[SUBSCRIPTION_PLANS.length - 1].employee_limit + 1), RangeError);
+});
+
+test('requested plan query selects a valid plan and rejects unknown codes', () => {
+  assert.equal(getRequestedSubscriptionPlanCode('?plan=up_to_50'), 'up_to_50');
+  assert.equal(getRequestedSubscriptionPlanCode('?plan=unknown'), 'up_to_20');
+  assert.equal(getRequestedSubscriptionPlanCode(''), 'up_to_20');
 });
 
 test('default assumptions calculate annual time, labor value, subscription, and ROI', () => {

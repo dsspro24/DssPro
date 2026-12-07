@@ -3,7 +3,7 @@ import CloudEntry from './CloudEntry.jsx';
 import CookieConsent from './CookieConsent.jsx';
 import { isSupabaseConfigured, supabase } from './lib/supabase.js';
 import { TERMS_VERSION, PRIVACY_POLICY_VERSION } from './lib/legalVersions.js';
-import { SUBSCRIPTION_PLANS } from './lib/subscriptionPricing.js';
+import { getRequestedSubscriptionPlanCode, SUBSCRIPTION_PLANS } from './lib/subscriptionPricing.js';
 import { 
   Home, 
   BookOpen, 
@@ -142,7 +142,7 @@ function DemoApp({ cloudMode = false }) {
   const [activeTab, setActiveTab] = useState('skydelis'); 
   const [courseFilter, setCourseFilter] = useState('visi'); // 'visi' | 'mano' | 'baigti'
   const [registerRole, setRegisterRole] = useState('vadovas');
-  const [registerPlan, setRegisterPlan] = useState('up_to_20');
+  const [registerPlan, setRegisterPlan] = useState(() => getRequestedSubscriptionPlanCode(window.location.search));
   const [subscriptionPlans, setSubscriptionPlans] = useState(SUBSCRIPTION_PLANS);
   const [subscriptionPlansError, setSubscriptionPlansError] = useState('');
   const [cloudSignupFeedback, setCloudSignupFeedback] = useState('');
@@ -182,6 +182,14 @@ function DemoApp({ cloudMode = false }) {
       behavior: 'smooth',
     });
   };
+
+  useEffect(() => {
+    if (window.location.hash !== '#kainos' || !new URLSearchParams(window.location.search).has('plan')) return undefined;
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById('kainos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
 
   const startSandbox = async () => {
     setSandboxStarting(true);

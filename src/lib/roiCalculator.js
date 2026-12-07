@@ -17,7 +17,7 @@ export function getRoiPlan(employeeCount) {
   }
   const plan = SUBSCRIPTION_PLANS.find((tier) => employeeCount <= tier.employee_limit);
   if (!plan) throw new RangeError('Darbuotojų skaičiui nerastas DSS Pro planas.');
-  return { name: plan.name, monthlyPrice: plan.amount_cents / 100 };
+  return { code: plan.code, name: plan.name, monthlyPrice: plan.amount_cents / 100 };
 }
 
 export function calculateRoi(inputs) {
