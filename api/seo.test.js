@@ -8,6 +8,26 @@ import {
   replaceRootContent,
   serializeJsonLd,
 } from './seo.js';
+import { SUBSCRIPTION_PLANS } from '../src/lib/subscriptionPricing.js';
+
+function assertSoftwareApplicationPricing(software) {
+  assert.equal(software.offers['@type'], 'AggregateOffer');
+  assert.equal(software.offers.priceCurrency, 'EUR');
+  assert.equal(software.offers.offerCount, SUBSCRIPTION_PLANS.length);
+  assert.equal(software.offers.lowPrice, Math.min(...SUBSCRIPTION_PLANS.map((plan) => plan.amount_cents)) / 100);
+  assert.equal(software.offers.highPrice, Math.max(...SUBSCRIPTION_PLANS.map((plan) => plan.amount_cents)) / 100);
+  assert.deepEqual(software.offers.offers.map((offer) => ({
+    name: offer.name,
+    price: offer.price,
+    priceCurrency: offer.priceCurrency,
+    unitCode: offer.priceSpecification.unitCode,
+  })), SUBSCRIPTION_PLANS.map((plan) => ({
+    name: plan.name,
+    price: plan.amount_cents / 100,
+    priceCurrency: 'EUR',
+    unitCode: 'MON',
+  })));
+}
 
 test('homepage has crawlable semantic content in the initial HTML', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -30,6 +50,22 @@ test('homepage JSON-LD remains valid and exposes the organization contact detail
   assert.equal(organization.email, 'dsspro@inbox.lt');
   assert.equal(organization.contactPoint.email, organization.email);
   assert.ok(organization.sameAs.includes('https://www.facebook.com/dsspro.lt'));
+
+  const software = data['@graph'].find((item) => item['@type'] === 'SoftwareApplication');
+  assert.equal(software['@id'], 'https://www.dsspro.lt/#software');
+  assert.equal(software.inLanguage, 'lt-LT');
+  assert.equal(software.operatingSystem, 'Web');
+  assert.ok(software.featureList.some((feature) => feature.includes('14 dienų iki medicininio pažymėjimo')));
+  assert.ok(!software.featureList.some((feature) => feature.includes('automatiniai priminimai apie instruktavimų')));
+  assertSoftwareApplicationPricing(software);
+});
+
+test('server-rendered site schema exposes the same accurate software and plan data', () => {
+  const software = buildSiteStructuredData()['@graph'].find((item) => item['@type'] === 'SoftwareApplication');
+
+  assert.equal(software.alternateName, 'Elektroniniai darbų saugos žurnalai internetu');
+  assert.ok(software.featureList.some((feature) => feature.includes('periodinių instruktavimų terminų stebėjimas')));
+  assertSoftwareApplicationPricing(software);
 });
 
 test('replaces nested prerendered root content for server-rendered routes', () => {

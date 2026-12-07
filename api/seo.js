@@ -1,6 +1,22 @@
+import { SUBSCRIPTION_PLANS } from '../src/lib/subscriptionPricing.js';
+
 export const SITE_URL = 'https://www.dsspro.lt';
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+const MONTHLY_PLAN_OFFERS = SUBSCRIPTION_PLANS.map((plan) => ({
+  '@type': 'Offer',
+  name: plan.name,
+  url: `${SITE_URL}/#kainos`,
+  price: plan.amount_cents / 100,
+  priceCurrency: 'EUR',
+  priceSpecification: {
+    '@type': 'UnitPriceSpecification',
+    price: plan.amount_cents / 100,
+    priceCurrency: 'EUR',
+    unitCode: 'MON',
+    unitText: 'per month',
+  },
+}));
 
 const siteEntities = [
   {
@@ -34,11 +50,29 @@ const siteEntities = [
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
     name: 'DSS Pro',
+    alternateName: 'Elektroniniai darbų saugos žurnalai internetu',
     applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Occupational Health and Safety Management Software',
     operatingSystem: 'Web',
-    description: 'DSS dokumentų, darbuotojų instruktavimų, testų, parašų ir terminų valdymo sistema.',
+    inLanguage: 'lt-LT',
+    description: 'DSS Pro – internetinė sistema įmonėms, skirta tvarkyti elektroninius darbuotojų saugos ir sveikatos žurnalus, organizuoti instruktavimus, rinkti PIN patvirtinimus ir stebėti dokumentų bei terminų būsenas.',
+    featureList: [
+      'Elektroniniai instruktavimų žurnalai, darbuotojų PIN patvirtinimai ir pasirašymo būsenų stebėjimas',
+      'Instrukcijų, mokymų medžiagos ir žinių patikrinimų priskyrimas darbuotojams',
+      'AAP išdavimo apskaita, darbo drabužių ir avalynės dydžiai bei išduotų priemonių terminai',
+      'Užduočių ir dokumentų būsenų stebėjimas bei dokumentų atsisiuntimas PDF formatu',
+      'Sistemos pranešimas likus 14 dienų iki medicininio pažymėjimo galiojimo pabaigos ir periodinių instruktavimų terminų stebėjimas',
+    ],
     url: `${SITE_URL}/`,
     publisher: { '@id': ORGANIZATION_ID },
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'EUR',
+      lowPrice: Math.min(...SUBSCRIPTION_PLANS.map((plan) => plan.amount_cents)) / 100,
+      highPrice: Math.max(...SUBSCRIPTION_PLANS.map((plan) => plan.amount_cents)) / 100,
+      offerCount: MONTHLY_PLAN_OFFERS.length,
+      offers: MONTHLY_PLAN_OFFERS,
+    },
   },
 ];
 
