@@ -279,6 +279,38 @@ export default function RoiCalculator() {
             Peržiūrėti DSS Pro planus <ArrowRight size={16} />
           </a>
         </section>
+
+        <section className="mt-6">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-950">DSS Pro vertė – ne tik sutaupytos valandos</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+            Skaičiuoklė įvertina tik laiką ir plano kainą. Kasdienėje veikloje svarbu ir tai, kad DSS dokumentus būtų paprasčiau tvarkyti, rasti ir pateikti.
+          </p>
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="font-bold text-slate-950">DSS dokumentai vienoje vietoje</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Elektroniniai žurnalai ir instruktažų įrašai padeda palaikyti aiškesnę dokumentų tvarką.</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="font-bold text-slate-950">Greitesnė dokumentų paieška</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Kai įrašai tvarkomi sistemoje, atsakingiems asmenims paprasčiau juos rasti ir peržiūrėti.</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="font-bold text-slate-950">Skaitmeniniai pasirašymai</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">PIN patvirtinimai ir dokumentų atsisiuntimas PDF formatu leidžia sumažinti popierinių veiksmų kiekį.</p>
+            </article>
+          </div>
+        </section>
+
+        <aside className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-emerald-950">Galima papildoma nauda, kurios ROI skaičiuoklė neįtraukia</h2>
+          <p className="mt-3 text-sm leading-7 text-emerald-950/85">
+            Tvarkingi dokumentai ir greitesnė prieiga prie įrašų gali padėti įmonei geriau pasiruošti patikrinimui.
+            Jei tinkamai suvaldytas procesas padėtų išvengti kelių šimtų eurų baudos ar kitos papildomos išlaidos,
+            tokia suma galėtų kompensuoti dalį, o priklausomai nuo pasirinkto plano – ir visą metinę prenumeratą.
+            Tai tik galimas scenarijus: skaičiuoklė baudų neprognozuoja, o DSS Pro negarantuoja, kad bauda nebus paskirta.
+            Už reikalavimų vykdymą ir dokumentų atitiktį atsako darbdavys.
+          </p>
+        </aside>
       </main>
 
       <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center text-xs text-slate-500">
