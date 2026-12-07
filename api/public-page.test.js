@@ -35,3 +35,42 @@ test('public page route returns its structured data in the initial HTML head', a
   assert.doesNotMatch(response.body, /FAQPage/);
   assert.equal(response.headers['Content-Type'], 'text/html; charset=utf-8');
 });
+
+test('VDI test page prerenders its headings, categories, guidance, and links', async () => {
+  const originalFetch = globalThis.fetch;
+  const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"><main id="homepage-prerender"><h1>Landing page fallback</h1></main></div></body></html>';
+  globalThis.fetch = async () => ({
+    ok: true,
+    text: async () => shell,
+  });
+
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    send(body) { this.body = body; return this; },
+  };
+
+  try {
+    await handler({
+      method: 'GET',
+      url: '/api/public-page?path=%2Fvdi-testai',
+      query: { path: '/vdi-testai' },
+    }, response);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<title>Nemokami VDI darbų saugos testai internetu \| DSS Pro<\/title>/);
+  assert.match(response.body, /<h1[^>]*>Nemokami VDI darbų saugos testai internetu<\/h1>/);
+  assert.match(response.body, /Darbdaviui atstovaujantis asmuo/);
+  assert.match(response.body, /DSS specialistas – I, II ir III ekonominės veiklos rūšių grupės/);
+  assert.match(response.body, /Kaip vyksta pasiruošimas VDI egzaminui\?/);
+  assert.match(response.body, /Mokymosi režimas ir egzamino simuliacija/);
+  assert.match(response.body, /href="\/tinklarastis\/kaip-mokytis-vdi-testams-internetu"/);
+  assert.match(response.body, /Išbandyti DSS Pro nemokamai/);
+  assert.doesNotMatch(response.body, /Landing page fallback/);
+  assert.ok(response.body.includes('"@type":"CollectionPage"'));
+  assert.equal(response.headers['Content-Type'], 'text/html; charset=utf-8');
+});

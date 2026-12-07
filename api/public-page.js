@@ -1,5 +1,6 @@
 import { env } from 'node:process';
-import { buildBreadcrumbList, injectSeoMetadata, replaceRootContent, SITE_URL } from './seo.js';
+import { VDI_TEST_CONTENT } from '../src/vdiTestContent.js';
+import { buildBreadcrumbList, escapeHtml, injectSeoMetadata, replaceRootContent, SITE_URL } from './seo.js';
 
 const publicPages = {
   '/apie-mus': {
@@ -15,9 +16,9 @@ const publicPages = {
     type: 'ContactPage',
   },
   '/vdi-testai': {
-    title: 'VDI testai | DSS Pro',
-    description: 'Pasirinkite pasiruošimo kryptį ir išbandykite žinias VDI testuose darbdaviams ir darbuotojų saugos specialistams.',
-    name: 'VDI testai',
+    title: VDI_TEST_CONTENT.metaTitle,
+    description: VDI_TEST_CONTENT.description,
+    name: VDI_TEST_CONTENT.title,
     type: 'CollectionPage',
   },
   '/naudojimo-salygos': {
@@ -78,14 +79,57 @@ function pageStructuredData(path, page) {
   if (path === '/vdi-testai') {
     schema.mainEntity = {
       '@type': 'ItemList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Darbdaviui atstovaujantis asmuo' },
-        { '@type': 'ListItem', position: 2, name: 'DSS specialistas – visos ekonominių veiklos rūšių grupės' },
-      ],
+      itemListElement: VDI_TEST_CONTENT.categories.map((category, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: category.title,
+      })),
     };
   }
 
   return schemas;
+}
+
+function renderVdiTestsContent() {
+  const categories = VDI_TEST_CONTENT.categories.map((category) => `
+    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h3 class="font-bold text-slate-950">${escapeHtml(category.title)}</h3>
+      <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(category.description)}</p>
+    </article>
+  `).join('');
+  const preparationPoints = VDI_TEST_CONTENT.preparation.points
+    .map((point) => `<li>${escapeHtml(point)}</li>`)
+    .join('');
+
+  return `<main class="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+    <div class="mb-8">
+      <p class="mb-2 text-sm font-bold uppercase tracking-[0.16em] text-emerald-700">Savarankiškas pasiruošimas</p>
+      <h1 class="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">${escapeHtml(VDI_TEST_CONTENT.title)}</h1>
+      <p class="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base">${escapeHtml(VDI_TEST_CONTENT.description)}</p>
+    </div>
+    <section>
+      <h2 class="mb-4 text-xl font-bold text-slate-950">${escapeHtml(VDI_TEST_CONTENT.selectionTitle)}</h2>
+      <div class="grid gap-4 md:grid-cols-2">${categories}</div>
+    </section>
+    <div class="mt-8 grid gap-5 lg:grid-cols-2">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <h2 class="text-xl font-bold text-slate-950">${escapeHtml(VDI_TEST_CONTENT.preparation.title)}</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">${escapeHtml(VDI_TEST_CONTENT.preparation.description)}</p>
+        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-6 text-slate-700">${preparationPoints}</ul>
+        <p class="mt-4 text-xs leading-5 text-slate-500">${escapeHtml(VDI_TEST_CONTENT.preparation.note)}</p>
+      </section>
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <h2 class="text-xl font-bold text-slate-950">${escapeHtml(VDI_TEST_CONTENT.learning.title)}</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">${escapeHtml(VDI_TEST_CONTENT.learning.description)}</p>
+        <a class="mt-4 inline-flex font-semibold text-emerald-800 underline hover:text-emerald-950" href="${escapeHtml(VDI_TEST_CONTENT.learning.articleUrl)}">${escapeHtml(VDI_TEST_CONTENT.learning.articleTitle)}</a>
+      </section>
+    </div>
+    <aside class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-7">
+      <h2 class="text-lg font-bold text-slate-950">Darbų saugos testai ir parašai jūsų įmonei</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-700">${escapeHtml(VDI_TEST_CONTENT.business.description)}</p>
+      <a class="mt-4 inline-flex rounded-lg bg-[#0c4a3b] px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900" href="${escapeHtml(VDI_TEST_CONTENT.business.url)}">Išbandyti DSS Pro nemokamai</a>
+    </aside>
+  </main>`;
 }
 
 export default async function handler(request, response) {
@@ -120,12 +164,13 @@ export default async function handler(request, response) {
       }
     }
 
-    const html = replaceRootContent(injectSeoMetadata(await shellResponse.text(), {
+    const shell = injectSeoMetadata(await shellResponse.text(), {
       ...page,
       canonical: path,
       robots,
       structuredData: pageStructuredData(path, page),
-    }), '');
+    });
+    const html = replaceRootContent(shell, path === '/vdi-testai' ? renderVdiTestsContent() : '');
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
     response.setHeader('Cache-Control', page.terms
       ? 'public, s-maxage=60, stale-while-revalidate=300'
