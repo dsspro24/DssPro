@@ -56,7 +56,7 @@ test('blog article SSR includes visible article data and breadcrumbs in JSON-LD'
     slug: 'straipsnis',
     excerpt: 'Matoma straipsnio ištrauka.',
     category: 'Darbų sauga',
-    content: 'Matomas straipsnio turinys.',
+    content: '## DSS žurnalai internetu\n\nMatomas straipsnio turinys ir darbuotojų saugos žurnalų paieškos tekstas.\n\n## Dažniausiai užduodami klausimai\n\n## Kaip pildyti DSS žurnalus?\n\nAtsakymas matomas pradiniame HTML.',
     seo_title: 'Paieškos pavadinimas',
     seo_description: 'Paieškos aprašymas.',
     status: 'published',
@@ -70,8 +70,16 @@ test('blog article SSR includes visible article data and breadcrumbs in JSON-LD'
   }, article);
 
   assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<title>Paieškos pavadinimas<\/title>/);
   assert.match(response.body, /name="description" content="Paieškos aprašymas\."/);
+  assert.match(response.body, /name="robots" content="index,follow,max-image-preview:large"/);
+  assert.match(response.body, /rel="canonical" href="https:\/\/www\.dsspro\.lt\/tinklarastis\/straipsnis"/);
+  assert.match(response.body, /<h1[^>]*>Matomas straipsnio pavadinimas<\/h1>/);
+  assert.match(response.body, /<h2>DSS žurnalai internetu<\/h2>/);
   assert.match(response.body, /Matoma straipsnio ištrauka\./);
+  assert.match(response.body, /Matomas straipsnio turinys ir darbuotojų saugos žurnalų paieškos tekstas\./);
+  assert.match(response.body, /<h2>Kaip pildyti DSS žurnalus\?<\/h2>/);
+  assert.match(response.body, /Atsakymas matomas pradiniame HTML\./);
   const match = response.body.match(/<script id="seo-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(match);
   const graph = JSON.parse(match[1])['@graph'];
@@ -79,7 +87,9 @@ test('blog article SSR includes visible article data and breadcrumbs in JSON-LD'
 
   assert.equal(schema.description, article.excerpt);
   assert.equal(schema.datePublished, article.published_at);
-  assert.equal('dateModified' in schema, false);
+  assert.equal(schema.dateModified, article.updated_at);
+  assert.equal(schema.author['@id'], 'https://www.dsspro.lt/#organization');
+  assert.equal(schema.publisher['@id'], 'https://www.dsspro.lt/#organization');
   assert.ok(graph.some((item) => item['@type'] === 'BreadcrumbList'));
   assert.doesNotMatch(match[1], /FAQPage/);
 });

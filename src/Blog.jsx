@@ -240,8 +240,8 @@ export default function BlogPage({ slug = '', initialData = null }) {
       dateModified: article.updated_at || article.published_at || undefined,
       mainEntityOfPage: `${SITE_URL}${canonical}`,
       url: `${SITE_URL}${canonical}`,
-      author: { '@type': 'Organization', name: 'DSS Pro', url: SITE_URL },
-      publisher: { '@type': 'Organization', name: 'DSS Pro', url: SITE_URL },
+      author: { '@id': `${SITE_URL}/#organization` },
+      publisher: { '@id': `${SITE_URL}/#organization` },
       articleSection: article.category,
       inLanguage: 'lt-LT',
     } : {

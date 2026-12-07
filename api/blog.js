@@ -79,6 +79,12 @@ function formatDate(value) {
   }).format(date);
 }
 
+function toIsoDate(value) {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 function renderHeader() {
   return '<header class="border-b border-slate-200 bg-white"><div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8"><a href="/" class="text-xl font-black tracking-tight text-[#0c4a3b]" aria-label="DSS Pro pradžia">DSS<span class="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span></a><a href="/" class="text-sm font-semibold text-slate-600 hover:text-emerald-800">Į DSS Pro svetainę</a></div></header>';
 }
@@ -149,9 +155,11 @@ function renderArticle(post) {
       '@type': 'BlogPosting',
       headline: post.title,
       description: post.excerpt,
-      datePublished: publishedDate ? new Date(post.published_at).toISOString() : undefined,
+      datePublished: toIsoDate(post.published_at),
+      dateModified: toIsoDate(post.updated_at),
       mainEntityOfPage: `${siteUrl}${canonical}`,
       url: `${siteUrl}${canonical}`,
+      author: { '@id': `${siteUrl}/#organization` },
       publisher: { '@id': `${siteUrl}/#organization` },
       articleSection: post.category,
       inLanguage: 'lt-LT',
