@@ -88,6 +88,27 @@ export function serializeJsonLd(value) {
     .replaceAll('\u2029', '\\u2029');
 }
 
+export function replaceRootContent(html, content) {
+  const rootOpen = /<div\b(?=[^>]*\bid=["']root["'])[^>]*>/i.exec(html);
+  if (!rootOpen) throw new Error('HTML shell does not contain a root element.');
+
+  const divTags = /<\/?div\b[^>]*>/gi;
+  divTags.lastIndex = rootOpen.index + rootOpen[0].length;
+  let depth = 1;
+  let rootClose;
+  let match;
+  while ((match = divTags.exec(html))) {
+    depth += match[0].startsWith('</') ? -1 : 1;
+    if (depth === 0) {
+      rootClose = match.index;
+      break;
+    }
+  }
+  if (rootClose === undefined) throw new Error('HTML shell root element is not closed.');
+
+  return `${html.slice(0, rootOpen.index)}${rootOpen[0]}${content}${html.slice(rootClose)}`;
+}
+
 export function injectSeoMetadata(html, page) {
   const image = page.image ?? `${SITE_URL}/og-image.png`;
   const metadata = [

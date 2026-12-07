@@ -1,5 +1,5 @@
 import { env } from 'node:process';
-import { buildBreadcrumbList, injectSeoMetadata, SITE_URL } from './seo.js';
+import { buildBreadcrumbList, injectSeoMetadata, replaceRootContent, SITE_URL } from './seo.js';
 
 const publicPages = {
   '/apie-mus': {
@@ -120,12 +120,12 @@ export default async function handler(request, response) {
       }
     }
 
-    const html = injectSeoMetadata(await shellResponse.text(), {
+    const html = replaceRootContent(injectSeoMetadata(await shellResponse.text(), {
       ...page,
       canonical: path,
       robots,
       structuredData: pageStructuredData(path, page),
-    });
+    }), '');
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
     response.setHeader('Cache-Control', page.terms
       ? 'public, s-maxage=60, stale-while-revalidate=300'

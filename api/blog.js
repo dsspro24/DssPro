@@ -3,6 +3,7 @@ import {
   buildBreadcrumbList,
   escapeHtml,
   injectSeoMetadata,
+  replaceRootContent,
   serializeJsonLd,
   SITE_URL,
 } from './seo.js';
@@ -197,7 +198,7 @@ function injectMetadata(html, page) {
     structuredData: page.schema,
     type: isArticle ? 'article' : 'website',
   });
-  result = result.replace('<div id="root"></div>', `<div id="root">${renderHeader()}${page.body}${renderFooter()}</div>`);
+  result = replaceRootContent(result, `${renderHeader()}${page.body}${renderFooter()}`);
   const bootScript = page.initialData
     ? `<script>window.__BLOG_SSR__=${serializeJsonLd(page.initialData)};</script>`
     : '';

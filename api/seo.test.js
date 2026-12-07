@@ -5,8 +5,18 @@ import {
   buildBreadcrumbList,
   buildSiteStructuredData,
   injectSeoMetadata,
+  replaceRootContent,
   serializeJsonLd,
 } from './seo.js';
+
+test('homepage has crawlable semantic content in the initial HTML', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+  assert.match(html, /<div id="root">[\s\S]*?<h1[^>]*>Darbuotojų sauga – nuo instruktažo iki pasirašyto žurnalo\.<\/h1>/);
+  assert.match(html, /<h2>DSS Pro galimybės: žurnalai, instruktavimai ir dokumentai<\/h2>/);
+  assert.match(html, /<h2>Dažniausiai užduodami klausimai apie DSS Pro<\/h2>/);
+  assert.match(html, /<a href="\/apie-mus">Apie DSS Pro<\/a>/);
+});
 
 test('homepage JSON-LD remains valid and exposes the organization contact details', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -18,6 +28,14 @@ test('homepage JSON-LD remains valid and exposes the organization contact detail
   assert.equal(organization.email, 'dsspro@inbox.lt');
   assert.equal(organization.contactPoint.email, organization.email);
   assert.ok(organization.sameAs.includes('https://www.facebook.com/dsspro.lt'));
+});
+
+test('replaces nested prerendered root content for server-rendered routes', () => {
+  const shell = '<body><div id="root"><main><section><h1>Homepage fallback</h1><div>Nested</div></section></main></div><script type="module"></script></body>';
+  const html = replaceRootContent(shell, '<article><h1>Article</h1></article>');
+
+  assert.match(html, /<div id="root"><article><h1>Article<\/h1><\/article><\/div>/);
+  assert.doesNotMatch(html, /Homepage fallback|Nested/);
 });
 
 test('JSON-LD omits empty properties and safely escapes script-breaking content', () => {

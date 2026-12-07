@@ -3,7 +3,7 @@ import { env } from 'node:process';
 import test from 'node:test';
 import handler from './blog.js';
 
-const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"></div></body></html>';
+const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"><main id="homepage-prerender"><h1>Landing page fallback</h1></main></div></body></html>';
 
 function createResponse(json) {
   return {
@@ -70,6 +70,7 @@ test('blog article SSR includes visible article data and breadcrumbs in JSON-LD'
   }, article);
 
   assert.equal(response.statusCode, 200);
+  assert.doesNotMatch(response.body, /Landing page fallback/);
   assert.match(response.body, /<title>Paieškos pavadinimas<\/title>/);
   assert.match(response.body, /name="description" content="Paieškos aprašymas\."/);
   assert.match(response.body, /name="robots" content="index,follow,max-image-preview:large"/);
