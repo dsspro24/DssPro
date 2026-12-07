@@ -64,12 +64,14 @@ test('VDI test page prerenders its headings, categories, guidance, and links', a
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /<title>Nemokami VDI darbų saugos testai internetu \| DSS Pro<\/title>/);
   assert.match(response.body, /<h1[^>]*>Nemokami VDI darbų saugos testai internetu<\/h1>/);
+  assert.match(response.body, /Pasirinkite pasiruošimo kryptį/);
   assert.match(response.body, /Darbdaviui atstovaujantis asmuo/);
   assert.match(response.body, /DSS specialistas – I, II ir III ekonominės veiklos rūšių grupės/);
+  assert.equal((response.body.match(/Pasirinkti šią kryptį/g) ?? []).length, 2);
   assert.match(response.body, /Kaip vyksta pasiruošimas VDI egzaminui\?/);
   assert.match(response.body, /Mokymosi režimas ir egzamino simuliacija/);
   assert.match(response.body, /href="\/tinklarastis\/kaip-mokytis-vdi-testams-internetu"/);
-  assert.match(response.body, /Išbandyti DSS Pro nemokamai/);
+  assert.doesNotMatch(response.body, /Darbų saugos testai ir parašai jūsų įmonei|Išbandyti DSS Pro nemokamai/);
   assert.doesNotMatch(response.body, /Landing page fallback/);
   assert.ok(response.body.includes('"@type":"CollectionPage"'));
   assert.equal(response.headers['Content-Type'], 'text/html; charset=utf-8');

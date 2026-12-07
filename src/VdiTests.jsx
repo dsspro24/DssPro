@@ -161,10 +161,13 @@ export default function VdiTests() {
               <h2 className="mb-4 text-xl font-bold text-slate-950">{VDI_TEST_CONTENT.selectionTitle}</h2>
               <div className="grid gap-4 md:grid-cols-2">
                 {CATEGORIES.map((item) => (
-                  <button key={item.id} type="button" onClick={() => setCategoryId(item.id)} className="rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
+                  <button key={item.id} type="button" onClick={() => setCategoryId(item.id)} className="group cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2">
                     <span className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-sm font-black text-emerald-800">{item.id === 'darbdavys' ? 'D' : 'DSS'}</span>
                     <h3 className="font-bold text-slate-950">{item.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
+                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-800 group-hover:text-emerald-950">
+                      {VDI_TEST_CONTENT.selectionAction} <span aria-hidden="true">→</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -188,13 +191,6 @@ export default function VdiTests() {
               </section>
             </div>
 
-            <aside className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-7">
-              <h2 className="text-lg font-bold text-slate-950">Darbų saugos testai ir parašai jūsų įmonei</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-700">{VDI_TEST_CONTENT.business.description}</p>
-              <a className="mt-4 inline-flex rounded-lg bg-[#0c4a3b] px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900" href={VDI_TEST_CONTENT.business.url}>
-                Išbandyti DSS Pro nemokamai
-              </a>
-            </aside>
           </>
         ) : !mode ? (
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">

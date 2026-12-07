@@ -95,6 +95,7 @@ function renderVdiTestsContent() {
     <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <h3 class="font-bold text-slate-950">${escapeHtml(category.title)}</h3>
       <p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(category.description)}</p>
+      <span class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-800">${escapeHtml(VDI_TEST_CONTENT.selectionAction)} <span aria-hidden="true">→</span></span>
     </article>
   `).join('');
   const preparationPoints = VDI_TEST_CONTENT.preparation.points
@@ -124,11 +125,6 @@ function renderVdiTestsContent() {
         <a class="mt-4 inline-flex font-semibold text-emerald-800 underline hover:text-emerald-950" href="${escapeHtml(VDI_TEST_CONTENT.learning.articleUrl)}">${escapeHtml(VDI_TEST_CONTENT.learning.articleTitle)}</a>
       </section>
     </div>
-    <aside class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-7">
-      <h2 class="text-lg font-bold text-slate-950">Darbų saugos testai ir parašai jūsų įmonei</h2>
-      <p class="mt-2 text-sm leading-6 text-slate-700">${escapeHtml(VDI_TEST_CONTENT.business.description)}</p>
-      <a class="mt-4 inline-flex rounded-lg bg-[#0c4a3b] px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900" href="${escapeHtml(VDI_TEST_CONTENT.business.url)}">Išbandyti DSS Pro nemokamai</a>
-    </aside>
   </main>`;
 }
 

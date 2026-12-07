@@ -2,7 +2,8 @@ export const VDI_TEST_CONTENT = Object.freeze({
   title: 'Nemokami VDI darbų saugos testai internetu',
   metaTitle: 'Nemokami VDI darbų saugos testai internetu | DSS Pro',
   description: 'Pasirinkite pasiruošimo kryptį (darbdaviui atstovaujančio asmens arba DSS specialisto) ir nemokamai spręskite klausimus pagal VDI reikalavimus.',
-  selectionTitle: 'Kam ruošiatės?',
+  selectionTitle: 'Pasirinkite pasiruošimo kryptį',
+  selectionAction: 'Pasirinkti šią kryptį',
   categories: [
     {
       id: 'darbdavys',
@@ -29,9 +30,5 @@ export const VDI_TEST_CONTENT = Object.freeze({
     description: 'Mokymosi režime po atsakymo matysite paaiškinimą ir galėsite mokytis iš klaidų. Egzamino simuliacijoje spręsite atsitiktinai parinktus klausimus su laikmačiu ir pabaigoje matysite rezultatą.',
     articleTitle: 'Kaip mokytis VDI testams',
     articleUrl: '/tinklarastis/kaip-mokytis-vdi-testams-internetu',
-  },
-  business: {
-    description: 'Norite kurti vidinius darbų saugos testus savo įmonės darbuotojams ir rinkti jų parašus internetu? Išbandykite DSS Pro sistemą nemokamai.',
-    url: '/',
   },
 });
