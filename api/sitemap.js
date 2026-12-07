@@ -83,6 +83,7 @@ export default async function handler(request, response) {
 
     const urls = [
       sitemapUrl(`${siteUrl}/`),
+      sitemapUrl(`${siteUrl}/roi-skaiciuokle`),
       sitemapUrl(`${siteUrl}/privatumo-politika`),
       sitemapUrl(`${siteUrl}/vdi-testai`),
       sitemapUrl(`${siteUrl}/apie-mus`),
