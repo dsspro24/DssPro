@@ -426,10 +426,10 @@ function DemoApp({ cloudMode = false }) {
                   <Sparkles size={14} className="text-emerald-700" /> Darbuotojų saugos procesai vienoje sistemoje
                 </div>
                 <h1 className="max-w-2xl text-4xl font-black leading-[1.12] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                  Darbuotojų sauga – nuo instruktažo iki pasirašyto žurnalo.
+                  Elektroniniai darbų saugos žurnalai ir darbuotojų instruktavimas internetu
                 </h1>
                 <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
-                  Pakvieskite darbuotojus, priskirkite jiems instruktažus ir testus, stebėkite atlikimo būsenas ir tvarkykite DSS dokumentus vienoje vietoje.
+                  Pamirškite popierinius segtuvus. Priskirkite darbuotojams instrukcijas, o jie susipažinimą ir dokumentus patvirtins PIN kodu telefonu.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <button onClick={scrollToSignup} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0c4a3b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition hover:bg-emerald-900">
