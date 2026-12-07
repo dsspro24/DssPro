@@ -31,10 +31,14 @@ const PrivacyPolicy = lazy(() => import('./PrivacyPolicy.jsx'));
 const VdiTests = lazy(() => import('./VdiTests.jsx'));
 const AboutPage = lazy(() => import('./AboutPage.jsx'));
 const ContactPage = lazy(() => import('./ContactPage.jsx'));
+const RoiCalculator = lazy(() => import('./RoiCalculator.jsx'));
 
 export default function App() {
+  const isRoiCalculatorRoute = /^\/roi-skaiciuokle\/?$/.test(window.location.pathname);
   let page;
-  if (/^\/naudojimo-salygos\/?$/.test(window.location.pathname)) {
+  if (isRoiCalculatorRoute) {
+    page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliama ROI skaičiuoklė…</p></main>}><RoiCalculator /></Suspense>;
+  } else if (/^\/naudojimo-salygos\/?$/.test(window.location.pathname)) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamos naudojimo sąlygos…</p></main>}><TermsOfService /></Suspense>;
   } else if (/^\/privatumo-politika\/?$/.test(window.location.pathname)) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliama privatumo politika…</p></main>}><PrivacyPolicy /></Suspense>;
@@ -60,7 +64,7 @@ export default function App() {
   } else {
     page = isSupabaseConfigured ? <CloudLandingGate /> : <DemoApp />;
   }
-  return <>{page}<CookieConsentBoundary><CookieConsent /></CookieConsentBoundary></>;
+  return <>{page}{!isRoiCalculatorRoute && <CookieConsentBoundary><CookieConsent /></CookieConsentBoundary>}</>;
 }
 
 class CookieConsentBoundary extends Component {
@@ -702,6 +706,7 @@ function DemoApp({ cloudMode = false }) {
             <a href="/apie-mus" className="font-semibold text-emerald-800 hover:text-emerald-950">Apie mus</a>
             <a href="/kontaktai" className="font-semibold text-emerald-800 hover:text-emerald-950">Kontaktai</a>
             <a href="/tinklarastis" className="font-semibold text-emerald-800 hover:text-emerald-950">Tinklaraštis</a>
+            <a href="/roi-skaiciuokle" className="font-semibold text-emerald-800 hover:text-emerald-950">ROI skaičiuoklė</a>
             <a href="/vdi-testai" className="font-semibold text-emerald-800 hover:text-emerald-950">VDI testai</a>
             <a href="/naudojimo-salygos" className="font-semibold text-emerald-800 hover:text-emerald-950">Naudojimo sąlygos</a>
             <a href="/privatumo-politika" className="font-semibold text-emerald-800 hover:text-emerald-950">Privatumo politika</a>
