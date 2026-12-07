@@ -3,6 +3,7 @@ import CloudEntry from './CloudEntry.jsx';
 import CookieConsent from './CookieConsent.jsx';
 import { isSupabaseConfigured, supabase } from './lib/supabase.js';
 import { TERMS_VERSION, PRIVACY_POLICY_VERSION } from './lib/legalVersions.js';
+import { SUBSCRIPTION_PLANS } from './lib/subscriptionPricing.js';
 import { 
   Home, 
   BookOpen, 
@@ -142,12 +143,7 @@ function DemoApp({ cloudMode = false }) {
   const [courseFilter, setCourseFilter] = useState('visi'); // 'visi' | 'mano' | 'baigti'
   const [registerRole, setRegisterRole] = useState('vadovas');
   const [registerPlan, setRegisterPlan] = useState('up_to_20');
-  const [subscriptionPlans, setSubscriptionPlans] = useState([
-    { code: 'up_to_20', name: 'Iki 20 darbuotojų', amount_cents: 2999, employee_limit: 20 },
-    { code: 'up_to_50', name: 'Iki 50 darbuotojų', amount_cents: 4999, employee_limit: 50 },
-    { code: 'up_to_75', name: 'Iki 75 darbuotojų', amount_cents: 5999, employee_limit: 75 },
-    { code: 'up_to_200', name: 'Iki 200 darbuotojų', amount_cents: 12999, employee_limit: 200 },
-  ]);
+  const [subscriptionPlans, setSubscriptionPlans] = useState(SUBSCRIPTION_PLANS);
   const [subscriptionPlansError, setSubscriptionPlansError] = useState('');
   const [cloudSignupFeedback, setCloudSignupFeedback] = useState('');
   const [signupConfirmationEmail, setSignupConfirmationEmail] = useState('');

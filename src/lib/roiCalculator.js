@@ -1,24 +1,23 @@
+import { SUBSCRIPTION_PLANS } from './subscriptionPricing.js';
+
 export const ROI_DEFAULTS = Object.freeze({
-  employees: 45,
+  employees: 20,
   annualTurnoverPercent: 20,
-  documentsPerEmployee: 4,
-  hourlyRate: 18,
-  paperMinutes: 15,
-  dssProMinutes: 2,
+  documentsPerEmployee: 10,
+  hourlyRate: 12,
+  paperMinutes: 20,
+  dssProMinutes: 1,
 });
 
-const PLAN_TIERS = [
-  { maxEmployees: 20, name: 'Iki 20 darbuotojų', monthlyPrice: 29.99 },
-  { maxEmployees: 50, name: 'Iki 50 darbuotojų', monthlyPrice: 49.99 },
-  { maxEmployees: 75, name: 'Iki 75 darbuotojų', monthlyPrice: 59.99 },
-  { maxEmployees: 200, name: 'Iki 200 darbuotojų', monthlyPrice: 129.99 },
-];
+const MAX_EMPLOYEES = SUBSCRIPTION_PLANS[SUBSCRIPTION_PLANS.length - 1].employee_limit;
 
 export function getRoiPlan(employeeCount) {
-  if (!Number.isInteger(employeeCount) || employeeCount < 1 || employeeCount > 200) {
-    throw new RangeError('Darbuotojų skaičius turi būti nuo 1 iki 200.');
+  if (!Number.isInteger(employeeCount) || employeeCount < 1 || employeeCount > MAX_EMPLOYEES) {
+    throw new RangeError(`Darbuotojų skaičius turi būti nuo 1 iki ${MAX_EMPLOYEES}.`);
   }
-  return PLAN_TIERS.find((plan) => employeeCount <= plan.maxEmployees);
+  const plan = SUBSCRIPTION_PLANS.find((tier) => employeeCount <= tier.employee_limit);
+  if (!plan) throw new RangeError('Darbuotojų skaičiui nerastas DSS Pro planas.');
+  return { name: plan.name, monthlyPrice: plan.amount_cents / 100 };
 }
 
 export function calculateRoi(inputs) {
