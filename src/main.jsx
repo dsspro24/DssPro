@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { initializeGoogleAnalyticsPageTracking } from './lib/googleAnalytics.js'
 
 const rootElement = document.getElementById('root');
 const validationControlSelector = 'input, select, textarea';
@@ -42,6 +43,8 @@ const clearValidationMessage = (event) => {
 rootElement.addEventListener('invalid', setLithuanianValidationMessage, true);
 rootElement.addEventListener('input', clearValidationMessage, true);
 rootElement.addEventListener('change', clearValidationMessage, true);
+
+initializeGoogleAnalyticsPageTracking();
 
 createRoot(rootElement).render(
   <StrictMode>

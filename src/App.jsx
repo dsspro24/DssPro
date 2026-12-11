@@ -65,7 +65,7 @@ export default function App() {
   } else {
     page = isSupabaseConfigured ? <CloudLandingGate /> : <DemoApp />;
   }
-  return <>{page}{!isRoiCalculatorRoute && <CookieConsentBoundary><CookieConsent /></CookieConsentBoundary>}</>;
+  return <>{page}<CookieConsentBoundary><CookieConsent /></CookieConsentBoundary></>;
 }
 
 class CookieConsentBoundary extends Component {

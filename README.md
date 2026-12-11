@@ -23,6 +23,10 @@ Izoliuotame sandbox galima persijungti tarp vienos fiktyvios įmonės vadovo, DS
 
 Viešo demo vadovo bibliotekoje rodomi tik statiniame `public/demo-content.json` pakete esantys šablonai; bendrieji pradiniai demo šablonai į sandbox neįtraukiami. Sandbox pakeitimai lieka tik skirtuko React atmintyje ir pradingsta uždarius arba atnaujinus puslapį; demo nekeičia ir neskaito Supabase duomenų. Prisijungęs turinio kūrėjas gali bendroje bibliotekoje pažymėti šablonus „Įtraukti į izoliuotą demo“ ir pasirinkti „Eksportuoti demo paketą“. Eksportuotame faile HTML bei nuotraukos įterpiami tiesiogiai, o paskyrų, įmonių ir parašų duomenys neįtraukiami. Prieš publikuodami peržiūrėkite eksportą, tada pakeiskite `public/demo-content.json` jo turiniu ir iš naujo įdiekite svetainę.
 
+## Google Analytics 4
+
+GA4 matavimo ID konfigūruokite per `VITE_GA_ID` aplinkos kintamąjį. Vietiniam paleidimui įrašykite tikrą `G-...` ID į `.env.local`; Vercel projekte nustatykite tą patį kintamąjį visoms reikiamoms `production`, `preview` ir `development` aplinkoms. Jei ID trūksta arba jis netinkamo formato, GA4 žyma neįkeliama. Bendras `index.html` pradeda „Consent Mode v2“ su analitikos ir reklamos sutikimais „denied“ prieš įkeliant GA4; slapukų pasirinkimas atnaujina sutikimą. Puslapio peržiūros siunčiamos vieną kartą pradiniam puslapiui ir pakeitus naršyklės URL per SPA istoriją. Kad išvengtumėte dublių, GA4 duomenų sraute išjunkite automatinį puslapių peržiūrų siuntimą pagal naršyklės istorijos pakeitimus („Enhanced measurement“).
+
 ## Supabase cloud režimas
 
 Kai nustatyti `VITE_SUPABASE_URL` ir `VITE_SUPABASE_ANON_KEY`, aplikacija vietoje demo įjungia vadovo registraciją ir prisijungimą. Vadovas gali sukurti įmonę; įmonės darbo būsena saugoma Supabase ir apsaugota RLS taisyklėmis. Vieša (anon) užklausa įmonių įrašų nemato.
@@ -33,7 +37,7 @@ Viešas tinklaraštis pasiekiamas adresu `/tinklarastis`, o straipsniai – `/ti
 
 Pradinius straipsnius ir lentelę sukuria `supabase/migrations/20261109130000_blog_posts.sql`. Naudojimo sąlygų puslapis yra `/naudojimo-salygos`; jų juodraščio būseną ir viešai rodomus paslaugos teikėjo rekvizitus turinio kūrėjas tvarko skiltyje „Teisinė informacija“. Privatumo politika pateikiama adresu `/privatumo-politika`, o slapukų sutikimas registracijos metu ir analitikos pasirinkimas pateikiami atskirai. Kūrėjas toje pačioje skiltyje gali peržiūrėti registruotų paskyrų sąlygų bei prisijungusių naudotojų slapukų pasirinkimų žurnalą; žurnale rodoma po 20 įrašų viename puslapyje. Analitikos pasirinkimas galioja 180 dienų; sutikimų įrašai saugomi 2 metus ir po to automatiškai ištrinami. Sutikimų lentelę, RLS taisykles ir pradinį kūrėjo RPC sukuria `supabase/migrations/20261112125000_privacy_consent_records.sql`, serverinį puslapiavimą — `supabase/migrations/20261112130700_paginate_privacy_consent_records.sql`, o 2 metų saugojimo taisyklę — `supabase/migrations/20261112134700_privacy_consent_retention.sql`. Pritaikykite migracijas Supabase'e prieš įjungdami šias funkcijas. Anoniminio lankytojo slapukų pasirinkimas iki prisijungimo lieka jo naršyklėje, todėl kūrėjo žurnale nerodomas.
 
-Prieš skelbiant privatumo politiką užpildykite paslaugos teikėjo rekvizitus, patikrinkite realias GTM/GA4 žymas bei jų sutikimo režimą ir nustatykite konkrečius duomenų saugojimo terminus. Politikos aprašas negali atspėti GTM konteinerio paskyros nustatymų; prieš viešinimą būtina juos patikrinti ir gauti teisinę peržiūrą.
+Prieš skelbiant privatumo politiką užpildykite paslaugos teikėjo rekvizitus, patikrinkite GA4 paskyros nustatymus bei duomenų saugojimo terminus ir gaukite teisinę peržiūrą.
 
 Pritaikykite migracijas įprasta Supabase migracijų komanda, pateikta žemiau. Vercel perrašo tinklaraščio, sąlygų ir privatumo politikos URL į aplikaciją, kad tiesioginės nuorodos veiktų.
 

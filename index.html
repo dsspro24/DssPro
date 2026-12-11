@@ -8,6 +8,32 @@
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="theme-color" content="#0c4a3b" />
     <title>Elektroniniai darbų saugos žurnalai internetu | DSS Pro</title>
+    <script type="module">
+      (() => {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          wait_for_update: 500,
+        });
+
+        const measurementId = import.meta.env.VITE_GA_ID;
+        if (typeof measurementId !== 'string') return;
+        if (!/^G-[A-Z0-9]{10}$/.test(measurementId) || measurementId === 'G-XXXXXXXXXX') return;
+
+        window.__dssProGa4MeasurementId = measurementId;
+        window.gtag('js', new Date());
+        window.gtag('config', measurementId, { send_page_view: false });
+
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+        document.head.append(script);
+      })();
+    </script>
     <link rel="canonical" href="https://www.dsspro.lt/" />
     <meta property="og:locale" content="lt_LT" />
     <meta property="og:site_name" content="DSS Pro" />

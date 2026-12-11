@@ -33,26 +33,13 @@ function clearGoogleAnalyticsCookies() {
 }
 
 function updateGoogleConsent(analyticsAllowed) {
-  const dataLayer = window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function gtag() { dataLayer.push(arguments); };
   const consent = {
     analytics_storage: analyticsAllowed ? 'granted' : 'denied',
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   };
-  if (analyticsAllowed && !window.__dssProGoogleTagManagerLoaded) {
-    window.gtag('consent', 'default', { ...consent, analytics_storage: 'denied' });
-    window.gtag('js', new Date());
-    window.gtag('consent', 'update', consent);
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-NHTMXQTT';
-    document.head.append(script);
-    window.__dssProGoogleTagManagerLoaded = true;
-  } else {
-    window.gtag('consent', 'update', consent);
-  }
+  window.gtag('consent', 'update', consent);
   if (!analyticsAllowed) clearGoogleAnalyticsCookies();
 }
 
@@ -182,7 +169,7 @@ export default function CookieConsent() {
         </label>
         <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
           <input type="checkbox" checked={analyticsDraft} onChange={(event) => setAnalyticsDraft(event.target.checked)} className="mt-0.5" />
-          <span><strong className="block">Analitiniai („Google Tag Manager“)</strong><span className="text-slate-600">Leidžia rinkti svetainės naudojimo ir įrenginio duomenis. Sutikimas galioja 6 mėnesius (180 dienų), bet kada galite jį pakeisti.</span></span>
+          <span><strong className="block">Analitiniai („Google Analytics 4“)</strong><span className="text-slate-600">Sutikus leidžiami analitiniai slapukai. Iki sutikimo „Google Consent Mode“ siunčia tik slapukų nenaudojančius signalus. Sutikimas galioja 6 mėnesius (180 dienų), bet kada galite jį pakeisti.</span></span>
         </label>
         <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
           <input type="checkbox" checked={marketingDraft} onChange={(event) => setMarketingDraft(event.target.checked)} className="mt-0.5" />
