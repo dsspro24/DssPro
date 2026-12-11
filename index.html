@@ -8,6 +8,28 @@
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <meta name="theme-color" content="#0c4a3b" />
     <title>Elektroniniai darbų saugos žurnalai internetu | DSS Pro</title>
+    <style>
+      #homepage-prerender { display: none; }
+      #app-loading {
+        min-height: 100vh;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.75rem;
+        color: #0c4a3b;
+        font: 600 0.95rem system-ui, sans-serif;
+      }
+      #app-loading[hidden] { display: none; }
+      #app-loading-indicator {
+        width: 2rem;
+        height: 2rem;
+        border: 3px solid #d1fae5;
+        border-top-color: #047857;
+        border-radius: 50%;
+        animation: app-loading-spin 0.8s linear infinite;
+      }
+      @keyframes app-loading-spin { to { transform: rotate(360deg); } }
+    </style>
     <script type="module">
       (() => {
         window.dataLayer = window.dataLayer || [];
@@ -217,6 +239,10 @@
     </script>
   </head>
   <body>
+    <div id="app-loading" role="status" aria-live="polite">
+      <span id="app-loading-indicator" aria-hidden="true"></span>
+      <span>Įkeliama DSS Pro…</span>
+    </div>
     <div id="root">
       <main id="homepage-prerender" style="margin:0 auto;max-width:80rem;padding:2rem 1.25rem;font-family:system-ui,sans-serif;line-height:1.6;color:#0f172a">
         <section style="margin:0 -1.25rem;padding:3rem 1.25rem;background:#f2f8f5">
@@ -269,6 +295,12 @@
         </section>
       </main>
     </div>
+    <noscript>
+      <style>
+        #homepage-prerender { display: block; }
+        #app-loading { display: none; }
+      </style>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

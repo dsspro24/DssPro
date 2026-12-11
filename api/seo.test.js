@@ -40,6 +40,14 @@ test('homepage has crawlable semantic content in the initial HTML', () => {
   assert.match(html, /<a href="\/apie-mus">Apie DSS Pro<\/a>/);
 });
 
+test('homepage shows a loading indicator instead of flashing prerender markup', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+  assert.match(html, /#homepage-prerender\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(html, /<div id="app-loading" role="status" aria-live="polite">/);
+  assert.match(html, /<noscript>\s*<style>[\s\S]*?#homepage-prerender\s*\{\s*display:\s*block;\s*\}/);
+});
+
 test('homepage shows the contact email through a labeled mailto link, not as visible text', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const body = html.slice(html.indexOf('<body>'))

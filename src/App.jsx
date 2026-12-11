@@ -35,6 +35,10 @@ const ContactPage = lazy(() => import('./ContactPage.jsx'));
 const RoiCalculator = lazy(() => import('./RoiCalculator.jsx'));
 
 export default function App() {
+  useEffect(() => {
+    document.getElementById('app-loading')?.setAttribute('hidden', '');
+  }, []);
+
   const isRoiCalculatorRoute = /^\/roi-skaiciuokle\/?$/.test(window.location.pathname);
   let page;
   if (isRoiCalculatorRoute) {
