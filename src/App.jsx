@@ -599,9 +599,9 @@ function DemoApp({ cloudMode = false }) {
               ))}
               <button type="button" aria-pressed={registerRole === 'vadovas' && registerPlan === 'individual_request'} onClick={() => { setRegisterRole('vadovas'); setRegisterPlan('individual_request'); }} className={`w-full rounded-xl border px-4 py-3.5 text-left transition-colors sm:px-5 ${registerRole === 'vadovas' && registerPlan === 'individual_request' ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'}`}>
                 <span className="block font-semibold text-slate-900">Reikia individualaus plano?</span>
-                <span className="mt-1 block text-xs text-slate-500">Sukurkite paskyrą ir įmonę, tada atsiųskite įmonės pavadinimą ir darbuotojų skaičių el. paštu <span className="font-semibold text-emerald-800">dsspro@inbox.lt</span>. Paruoštą planą galėsite užsakyti.</span>
+                <span className="mt-1 block text-xs text-slate-500">Sukurkite paskyrą ir įmonę, tada susisiekite su DSS Pro el. paštu ir nurodykite įmonės pavadinimą bei darbuotojų skaičių. Paruoštą planą galėsite užsakyti.</span>
               </button>
-              <p className="px-1 text-xs text-slate-500">Rašyti el. paštu: <a className="font-semibold text-emerald-800 underline" href="mailto:dsspro@inbox.lt?subject=Individualaus%20plano%20u%C5%BEklausa">dsspro@inbox.lt</a></p>
+              <p className="px-1 text-xs text-slate-500"><a className="font-semibold text-emerald-800 underline" href="mailto:dsspro@inbox.lt?subject=Individualaus%20plano%20u%C5%BEklausa">Rašyti el. paštu</a></p>
             </div>
           </div>
 
@@ -699,7 +699,7 @@ function DemoApp({ cloudMode = false }) {
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">Turite daugiau nei 200 darbuotojų?<ChevronRight size={18} className="shrink-0 text-emerald-800 transition group-open:rotate-90" /></summary>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">Parašykite mums el. paštu <a className="font-semibold text-emerald-800 underline" href="mailto:dsspro@inbox.lt">dsspro@inbox.lt</a>. Laiške nurodykite įmonės pavadinimą ir darbuotojų skaičių – apskaičiuosime individualią kainą.</p>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600"><a className="font-semibold text-emerald-800 underline" href="mailto:dsspro@inbox.lt">Parašykite mums el. paštu</a> ir nurodykite įmonės pavadinimą bei darbuotojų skaičių – apskaičiuosime individualią kainą.</p>
               </details>
             </div>
           </div>

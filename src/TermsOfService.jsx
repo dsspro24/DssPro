@@ -212,7 +212,7 @@ export default function TermsOfService() {
 
         <section className="rounded-xl border border-slate-200 bg-slate-50 p-5">
           <h2 className="text-xl font-bold text-slate-950">11. Kontaktai</h2>
-          <p className="mt-2">Dėl Paslaugos ar šių Sąlygų kreipkitės į <a className="font-semibold text-emerald-800 underline" href={`mailto:${settings.contact_email || 'dsspro@inbox.lt'}`}>{settings.contact_email || 'dsspro@inbox.lt'}</a>. Paslaugos teikėjo pavadinimas, veiklos / įmonės numeris ir adresas turi būti nurodyti bei patikrinti prieš paskelbiant šias Sąlygas kaip galiojančias.</p>
+          <p className="mt-2">Dėl Paslaugos ar šių Sąlygų kreipkitės <a className="font-semibold text-emerald-800 underline" href={`mailto:${settings.contact_email || 'dsspro@inbox.lt'}`}>el. paštu</a>. Paslaugos teikėjo pavadinimas, veiklos / įmonės numeris ir adresas turi būti nurodyti bei patikrinti prieš paskelbiant šias Sąlygas kaip galiojančias.</p>
         </section>
       </article>
     </main>

@@ -40,6 +40,16 @@ test('homepage has crawlable semantic content in the initial HTML', () => {
   assert.match(html, /<a href="\/apie-mus">Apie DSS Pro<\/a>/);
 });
 
+test('homepage shows the contact email through a labeled mailto link, not as visible text', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const body = html.slice(html.indexOf('<body>'))
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<[^>]*>/g, '');
+
+  assert.doesNotMatch(body, /dsspro@inbox\.lt/i);
+  assert.match(html, /<a href="mailto:dsspro@inbox\.lt">Parašykite mums el\. paštu<\/a>/);
+});
+
 test('homepage JSON-LD remains valid and exposes the organization contact details', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const match = html.match(/<script id="seo-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/);

@@ -73,7 +73,7 @@ export default function ContactPage() {
             <span className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Mail size={22} /></span>
             <h2 className="mt-5 text-xl font-bold text-slate-950">El. paštas</h2>
             <p className="mt-2 leading-7 text-slate-600">Greičiausias būdas susisiekti.</p>
-            <a href={`mailto:${EMAIL}`} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#0c4a3b] px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">{EMAIL}</a>
+            <a href={`mailto:${EMAIL}`} className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#0c4a3b] px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">Siųsti el. laišką</a>
           </article>
           <article className="rounded-2xl border border-slate-200 p-6 sm:p-8">
             <span className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><MessageSquareText size={22} /></span>
