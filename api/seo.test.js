@@ -50,6 +50,17 @@ test('homepage shows the contact email through a labeled mailto link, not as vis
   assert.match(html, /<a href="mailto:dsspro@inbox\.lt">Parašykite mums el\. paštu<\/a>/);
 });
 
+test('custom 404 page is in Lithuanian and provides useful navigation', () => {
+  const html = readFileSync(new URL('../public/404.html', import.meta.url), 'utf8');
+
+  assert.match(html, /<html lang="lt">/);
+  assert.match(html, /<title>Puslapis nerastas \(404\) \| DSS Pro<\/title>/);
+  assert.match(html, /<h1>Puslapis nerastas<\/h1>/);
+  assert.match(html, /href="\/">Į pradžią<\/a>/);
+  assert.match(html, /href="\/kontaktai">Kontaktai<\/a>/);
+  assert.match(html, /name="robots" content="noindex, nofollow"/);
+});
+
 test('homepage JSON-LD remains valid and exposes the organization contact details', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const match = html.match(/<script id="seo-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/);

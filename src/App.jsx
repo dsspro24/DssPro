@@ -62,8 +62,21 @@ export default function App() {
       : '';
     const initialData = window.__BLOG_SSR__?.path === window.location.pathname ? window.__BLOG_SSR__ : null;
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamas tinklaraštis…</p></main>}><BlogPage slug={slug} initialData={initialData} /></Suspense>;
-  } else {
+  } else if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
     page = isSupabaseConfigured ? <CloudLandingGate /> : <DemoApp />;
+  } else {
+    page = <main className="grid min-h-screen place-items-center bg-slate-50 px-5 py-16 text-center">
+      <section className="max-w-xl">
+        <p className="text-sm font-bold uppercase tracking-[0.2em] text-emerald-800">Klaida 404</p>
+        <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-950">Puslapis nerastas</h1>
+        <p className="mt-4 leading-7 text-slate-600">Šis adresas gali būti neteisingas arba puslapis pašalintas. Grįžkite į pradžią arba pasirinkite vieną iš nuorodų.</p>
+        <nav aria-label="Naudingos nuorodos" className="mt-7 flex flex-wrap justify-center gap-3">
+          <a className="rounded-lg bg-emerald-800 px-5 py-3 font-semibold text-white hover:bg-emerald-900" href="/">Į pradžią</a>
+          <a className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:bg-slate-100" href="/tinklarastis">Tinklaraštis</a>
+          <a className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 hover:bg-slate-100" href="/kontaktai">Kontaktai</a>
+        </nav>
+      </section>
+    </main>;
   }
   return <>{page}<CookieConsentBoundary><CookieConsent /></CookieConsentBoundary></>;
 }
