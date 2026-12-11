@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CreditCard, Download, RotateCcw, Trash2 } from 'lucide-react';
+import { createGmailComposeUrl } from './lib/email.js';
 import { getPrimarySubscriptionPlans } from './lib/subscriptionPlans.js';
 import { getEffectiveSubscriptionPlanCode } from './lib/subscriptionAccess.js';
 import {
@@ -163,7 +164,7 @@ export function SubscriptionCard({ subscription, plans, employeeCount, readOnly,
         {activeSubscription && canOrder && <p className="text-xs text-slate-600">Išankstinę sąskaitą galite užsisakyti dabar. Apmokėjus mėnesiai bus pridėti prie esamos galiojimo pabaigos.</p>}
       </div>
       : waitingForRequestedIndividualPlan && !availablePlans.length
-        ? <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950">Individualus planas dar neparuoštas arba jo darbuotojų limitas per mažas. <a className="font-semibold underline" href="mailto:dsspro@inbox.lt">Parašykite el. paštu</a>. Kai planas bus sukurtas, jis atsiras čia ir galėsite pateikti užsakymą.</p>
+        ? <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-950">Individualus planas dar neparuoštas arba jo darbuotojų limitas per mažas. <a className="font-semibold underline" href={createGmailComposeUrl('dsspro@inbox.lt')} target="_blank" rel="noopener noreferrer">Parašykite el. paštu per Gmail</a>. Kai planas bus sukurtas, jis atsiras čia ir galėsite pateikti užsakymą.</p>
         : canOrder ? <form onSubmit={handleOrder} className="space-y-3">
         {!canChangePlan && <label className="block text-sm font-medium">Darbuotojų skaičiaus planas
           <select className={`${inputClass} mt-1`} value={effectivePlanCode} onChange={(event) => setSelectedPlanCode(event.target.value)} disabled={!availablePlans.length}>

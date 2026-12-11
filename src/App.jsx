@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, useState } from 'react';
 import CloudEntry from './CloudEntry.jsx';
 import CookieConsent from './CookieConsent.jsx';
 import { isSupabaseConfigured, supabase } from './lib/supabase.js';
+import { createGmailComposeUrl } from './lib/email.js';
 import { TERMS_VERSION, PRIVACY_POLICY_VERSION } from './lib/legalVersions.js';
 import { getRequestedSubscriptionPlanCode, SUBSCRIPTION_PLANS } from './lib/subscriptionPricing.js';
 import { 
@@ -618,7 +619,7 @@ function DemoApp({ cloudMode = false }) {
                 <span className="block font-semibold text-slate-900">Reikia individualaus plano?</span>
                 <span className="mt-1 block text-xs text-slate-500">Sukurkite paskyrą ir įmonę, tada susisiekite su DSS Pro el. paštu ir nurodykite įmonės pavadinimą bei darbuotojų skaičių. Paruoštą planą galėsite užsakyti.</span>
               </button>
-              <p className="px-1 text-xs text-slate-500"><a className="font-semibold text-emerald-800 underline" href="mailto:dsspro@inbox.lt?subject=Individualaus%20plano%20u%C5%BEklausa">Rašyti el. paštu</a></p>
+              <p className="px-1 text-xs text-slate-500"><a className="font-semibold text-emerald-800 underline" href={createGmailComposeUrl('dsspro@inbox.lt', 'Individualaus plano užklausa')} target="_blank" rel="noopener noreferrer">Rašyti el. paštu</a></p>
             </div>
           </div>
 
@@ -716,7 +717,7 @@ function DemoApp({ cloudMode = false }) {
               </details>
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">Turite daugiau nei 200 darbuotojų?<ChevronRight size={18} className="shrink-0 text-emerald-800 transition group-open:rotate-90" /></summary>
-                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600"><a className="font-semibold text-emerald-800 underline" href="mailto:dsspro@inbox.lt">Parašykite mums el. paštu</a> ir nurodykite įmonės pavadinimą bei darbuotojų skaičių – apskaičiuosime individualią kainą.</p>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600"><a className="font-semibold text-emerald-800 underline" href={createGmailComposeUrl('dsspro@inbox.lt')} target="_blank" rel="noopener noreferrer">Parašykite mums el. paštu</a> ir nurodykite įmonės pavadinimą bei darbuotojų skaičių – apskaičiuosime individualią kainą.</p>
               </details>
             </div>
           </div>

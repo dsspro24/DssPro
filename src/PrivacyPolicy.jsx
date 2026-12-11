@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { supabase } from './lib/supabase.js';
+import { createGmailComposeUrl } from './lib/email.js';
 import { PRIVACY_POLICY_VERSION } from './lib/legalVersions.js';
 
 const defaultProvider = { provider_name: '', registration_number: '', address: '', contact_email: 'dsspro@inbox.lt', terms_status: 'draft' };
@@ -47,7 +48,7 @@ export default function PrivacyPolicy() {
       <article className="mt-8 max-w-none space-y-8 text-base leading-7 text-slate-700">
         <section>
           <h2 className="text-xl font-bold text-slate-950">1. Kas atsako už duomenis</h2>
-          <p className="mt-2">DSS Pro paslaugos teikėjas ir duomenų valdytojas yra {provider.provider_name || 'šiame puslapyje nurodytinas paslaugos teikėjas'}{provider.registration_number ? ` (įm. / veiklos Nr. ${provider.registration_number})` : ''}{provider.address ? `, adresas ${provider.address}` : ''}. Kontaktai dėl privatumo: <a className="font-semibold text-emerald-800 underline" href={`mailto:${provider.contact_email || 'dsspro@inbox.lt'}`}>rašykite el. paštu</a>. Įmonės darbuotojų duomenų atžvilgiu įmonė paprastai nustato tvarkymo tikslus ir veikia kaip duomenų valdytoja, o DSS Pro tvarko tuos duomenis įmonės nurodymu kaip duomenų tvarkytojas. Konkretūs vaidmenys priklauso nuo duomenų tvarkymo tikslo ir turi būti nustatyti sutartyse.</p>
+          <p className="mt-2">DSS Pro paslaugos teikėjas ir duomenų valdytojas yra {provider.provider_name || 'šiame puslapyje nurodytinas paslaugos teikėjas'}{provider.registration_number ? ` (įm. / veiklos Nr. ${provider.registration_number})` : ''}{provider.address ? `, adresas ${provider.address}` : ''}. Kontaktai dėl privatumo: <a className="font-semibold text-emerald-800 underline" href={createGmailComposeUrl(provider.contact_email || 'dsspro@inbox.lt')} target="_blank" rel="noopener noreferrer">rašykite el. paštu per Gmail</a>. Įmonės darbuotojų duomenų atžvilgiu įmonė paprastai nustato tvarkymo tikslus ir veikia kaip duomenų valdytoja, o DSS Pro tvarko tuos duomenis įmonės nurodymu kaip duomenų tvarkytojas. Konkretūs vaidmenys priklauso nuo duomenų tvarkymo tikslo ir turi būti nustatyti sutartyse.</p>
           {provider.address && <p className="mt-2">Paslaugos teikėjo adresas: {provider.address}.</p>}
         </section>
 
@@ -132,7 +133,7 @@ export default function PrivacyPolicy() {
 
         <section>
           <h2 className="text-xl font-bold text-slate-950">10. Politikos pakeitimai ir kontaktai</h2>
-          <p className="mt-2">Atnaujinę šią politiką pakeisime versijos datą ir prireikus paprašysime iš naujo pasirinkti analitinius bei rinkodaros slapukus arba patvirtinti atnaujintas Naudojimo sąlygas. Dėl privatumo klausimų <a className="font-semibold text-emerald-800 underline" href={`mailto:${provider.contact_email || 'dsspro@inbox.lt'}`}>rašykite el. paštu</a>.</p>
+          <p className="mt-2">Atnaujinę šią politiką pakeisime versijos datą ir prireikus paprašysime iš naujo pasirinkti analitinius bei rinkodaros slapukus arba patvirtinti atnaujintas Naudojimo sąlygas. Dėl privatumo klausimų <a className="font-semibold text-emerald-800 underline" href={createGmailComposeUrl(provider.contact_email || 'dsspro@inbox.lt')} target="_blank" rel="noopener noreferrer">rašykite el. paštu per Gmail</a>.</p>
           <p className="mt-2">Prieš skelbiant šią redakciją būtina patikrinti paslaugos teikėjo rekvizitus, GTM/GA4 ir „Meta Pixel“ nustatymus, duomenų saugojimo terminus bei gauti teisinę peržiūrą. Šis tekstas aprašo šiame kode nustatytą duomenų tvarkymą, bet savaime nėra teisinė konsultacija.</p>
         </section>
       </article>

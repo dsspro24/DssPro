@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, FileText, Save } from 'lucide-react';
 import { supabase } from './lib/supabase.js';
+import { createGmailComposeUrl } from './lib/email.js';
 import { TERMS_VERSION } from './lib/legalVersions.js';
 
 const TERMS_PATH = '/naudojimo-salygos';
@@ -125,7 +126,7 @@ export default function TermsOfService() {
         <dl className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
           {settings.registration_number && <div><dt className="inline text-slate-500">Įmonės / veiklos numeris: </dt><dd className="inline font-medium">{settings.registration_number}</dd></div>}
           {settings.address && <div><dt className="inline text-slate-500">Adresas: </dt><dd className="inline font-medium">{settings.address}</dd></div>}
-          {settings.contact_email && <div><dt className="inline text-slate-500">El. paštas: </dt><dd className="inline font-medium"><a className="text-emerald-800 underline" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></dd></div>}
+          {settings.contact_email && <div><dt className="inline text-slate-500">El. paštas: </dt><dd className="inline font-medium"><a className="text-emerald-800 underline" href={createGmailComposeUrl(settings.contact_email)} target="_blank" rel="noopener noreferrer">{settings.contact_email}</a></dd></div>}
           {settings.published_at && <div><dt className="inline text-slate-500">Galioja nuo: </dt><dd className="inline font-medium">{formatDate(settings.published_at)}</dd></div>}
         </dl>
       </section>}
@@ -212,7 +213,7 @@ export default function TermsOfService() {
 
         <section className="rounded-xl border border-slate-200 bg-slate-50 p-5">
           <h2 className="text-xl font-bold text-slate-950">11. Kontaktai</h2>
-          <p className="mt-2">Dėl Paslaugos ar šių Sąlygų kreipkitės <a className="font-semibold text-emerald-800 underline" href={`mailto:${settings.contact_email || 'dsspro@inbox.lt'}`}>el. paštu</a>. Paslaugos teikėjo pavadinimas, veiklos / įmonės numeris ir adresas turi būti nurodyti bei patikrinti prieš paskelbiant šias Sąlygas kaip galiojančias.</p>
+          <p className="mt-2">Dėl Paslaugos ar šių Sąlygų kreipkitės <a className="font-semibold text-emerald-800 underline" href={createGmailComposeUrl(settings.contact_email || 'dsspro@inbox.lt')} target="_blank" rel="noopener noreferrer">el. paštu per Gmail</a>. Paslaugos teikėjo pavadinimas, veiklos / įmonės numeris ir adresas turi būti nurodyti bei patikrinti prieš paskelbiant šias Sąlygas kaip galiojančias.</p>
         </section>
       </article>
     </main>

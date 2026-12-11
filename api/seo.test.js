@@ -48,14 +48,15 @@ test('homepage shows a loading indicator instead of flashing prerender markup', 
   assert.match(html, /<noscript>\s*<style>[\s\S]*?#homepage-prerender\s*\{\s*display:\s*block;\s*\}/);
 });
 
-test('homepage shows the contact email through a labeled mailto link, not as visible text', () => {
+test('homepage links to Gmail compose without exposing an obfuscated mailto URL', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const body = html.slice(html.indexOf('<body>'))
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<[^>]*>/g, '');
 
   assert.doesNotMatch(body, /dsspro@inbox\.lt/i);
-  assert.match(html, /<a href="mailto:dsspro@inbox\.lt">Parašykite mums el\. paštu<\/a>/);
+  assert.match(html, /<a href="https:\/\/mail\.google\.com\/mail\/\?view=cm&amp;fs=1&amp;to=dsspro%40inbox\.lt">Parašykite mums el\. paštu<\/a>/);
+  assert.doesNotMatch(html, /\/cdn-cgi\/l\/email-protection/);
 });
 
 test('custom 404 page is in Lithuanian and provides useful navigation', () => {
