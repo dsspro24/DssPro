@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import CloudEntry from './CloudEntry.jsx';
 import CookieConsent from './CookieConsent.jsx';
 import { isSupabaseConfigured, supabase } from './lib/supabase.js';
@@ -36,6 +36,7 @@ const VdiTests = lazy(() => import('./VdiTests.jsx'));
 const AboutPage = lazy(() => import('./AboutPage.jsx'));
 const ContactPage = lazy(() => import('./ContactPage.jsx'));
 const RoiCalculator = lazy(() => import('./RoiCalculator.jsx'));
+const ConstructionSafetyPage = lazy(() => import('./ConstructionSafetyPage.jsx'));
 
 export default function App() {
   useEffect(() => {
@@ -43,8 +44,11 @@ export default function App() {
   }, []);
 
   const isRoiCalculatorRoute = /^\/roi-skaiciuokle\/?$/.test(window.location.pathname);
+  const isConstructionSafetyRoute = /^\/darbu-sauga-statybai\/?$/.test(window.location.pathname);
   let page;
-  if (isRoiCalculatorRoute) {
+  if (isConstructionSafetyRoute) {
+    page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamas statybos įmonių puslapis…</p></main>}><ConstructionSafetyPage /></Suspense>;
+  } else if (isRoiCalculatorRoute) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliama ROI skaičiuoklė…</p></main>}><RoiCalculator /></Suspense>;
   } else if (/^\/naudojimo-salygos\/?$/.test(window.location.pathname)) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamos naudojimo sąlygos…</p></main>}><TermsOfService /></Suspense>;
@@ -115,6 +119,7 @@ function CloudLandingGate() {
     () => new URLSearchParams(window.location.search).get('password_reset') === '1',
   );
   const hasRecoveryLink = /[?&#](type=recovery|code=|access_token=|token_hash=|password_reset=)/i.test(window.location.href);
+  const demoLaunchRequested = new URLSearchParams(window.location.search).get('demo') === '1';
 
   useEffect(() => {
     let active = true;
@@ -135,6 +140,7 @@ function CloudLandingGate() {
   }, []);
 
   if (!authReady) return <main className="grid min-h-screen place-items-center bg-slate-100 px-4"><p className="text-sm text-slate-600">Jungiama prie DSS Pro…</p></main>;
+  if (demoLaunchRequested) return <DemoApp cloudMode />;
   return session || hasRecoveryLink || passwordRecoveryFlow || showAuthAfterRecovery
     ? <CloudEntry
       onExit={() => {
@@ -169,6 +175,8 @@ function DemoApp({ cloudMode = false }) {
   const [cloudSignupFeedback, setCloudSignupFeedback] = useState('');
   const [signupConfirmationEmail, setSignupConfirmationEmail] = useState('');
   const [signupSubmitting, setSignupSubmitting] = useState(false);
+  const autoStartDemo = new URLSearchParams(window.location.search).get('demo') === '1';
+  const autoStartDemoTriggered = useRef(false);
 
   useEffect(() => {
     if (!cloudMode) return undefined;
@@ -212,7 +220,7 @@ function DemoApp({ cloudMode = false }) {
     return () => window.cancelAnimationFrame(frameId);
   }, []);
 
-  const startSandbox = async () => {
+  const startSandbox = useCallback(async () => {
     setSandboxStarting(true);
     setSandboxStartError('');
     try {
@@ -232,7 +240,13 @@ function DemoApp({ cloudMode = false }) {
     } finally {
       setSandboxStarting(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!autoStartDemo || autoStartDemoTriggered.current) return;
+    autoStartDemoTriggered.current = true;
+    void startSandbox();
+  }, [autoStartDemo, startSandbox]);
 
   // Interactive Mock States
   const [sizes, setSizes] = useState({ shoes: '43', clothing: 'L', pants: '50', height: '182', weight: '80' });
@@ -594,6 +608,9 @@ function DemoApp({ cloudMode = false }) {
                   </article>
                 ))}
               </div>
+              <p className="mt-6 text-sm leading-6 text-slate-600">
+                Dirbate statybų ar remonto įmonėje? <a href="/darbu-sauga-statybai" className="font-semibold text-emerald-800 underline hover:text-emerald-950">Darbų saugos sistema statybos įmonėms</a>.
+              </p>
               <div className="mt-6 grid gap-5 rounded-2xl bg-[#0c4a3b] p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
                 <div>
                   <p className="text-sm font-bold text-emerald-200">Dirbate keliose įmonėse?</p>

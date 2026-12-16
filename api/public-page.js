@@ -1,5 +1,6 @@
 import { env } from 'node:process';
 import { VDI_TEST_CONTENT } from '../src/vdiTestContent.js';
+import { constructionSafetyPage } from '../src/constructionSafetyPageContent.js';
 import { buildBreadcrumbList, escapeHtml, injectSeoMetadata, replaceRootContent, SITE_URL } from './seo.js';
 
 const publicPages = {
@@ -20,6 +21,13 @@ const publicPages = {
     description: 'Apskaičiuokite, kiek laiko ir lėšų įmonė gali sutaupyti DSS dokumentus ir parašus tvarkydama su DSS Pro.',
     name: 'DSS Pro ROI skaičiuoklė',
     type: 'WebPage',
+  },
+  [constructionSafetyPage.path]: {
+    title: constructionSafetyPage.title,
+    description: constructionSafetyPage.description,
+    name: constructionSafetyPage.heading,
+    type: 'WebPage',
+    image: `${SITE_URL}${constructionSafetyPage.image}`,
   },
   '/vdi-testai': {
     title: VDI_TEST_CONTENT.metaTitle,
@@ -134,6 +142,76 @@ function renderVdiTestsContent() {
   </main>`;
 }
 
+function renderConstructionSafetyContent() {
+  const problems = constructionSafetyPage.problems
+    .map((problem) => `<li class="rounded-xl border border-slate-200 bg-white p-5 leading-7 text-slate-700">${escapeHtml(problem)}</li>`)
+    .join('');
+  const steps = constructionSafetyPage.steps
+    .map((step, index) => `<li class="rounded-xl border border-slate-200 bg-white p-5"><span class="grid size-9 place-items-center rounded-lg bg-emerald-50 text-sm font-bold text-emerald-800">${String(index + 1).padStart(2, '0')}</span><h3 class="mt-4 font-bold">${escapeHtml(step.title)}</h3><p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(step.description)}</p></li>`)
+    .join('');
+  const included = constructionSafetyPage.included
+    .map((item) => `<article class="rounded-xl border border-slate-200 p-5"><h3 class="font-bold">${escapeHtml(item.title)}</h3><p class="mt-2 text-sm leading-6 text-slate-600">${escapeHtml(item.description)}</p></article>`)
+    .join('');
+  const faqs = constructionSafetyPage.faqs
+    .map((faq) => `<details class="group py-5"><summary class="cursor-pointer font-semibold text-slate-900">${escapeHtml(faq.question)}</summary><p class="mt-3 max-w-4xl text-sm leading-6 text-slate-600">${escapeHtml(faq.answer)}</p></details>`)
+    .join('');
+  const articles = constructionSafetyPage.articles
+    .map((article) => `<li><a href="${escapeHtml(article.href)}" class="flex h-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold leading-6 text-emerald-900 hover:border-emerald-300">${escapeHtml(article.title)} <span aria-hidden="true">→</span></a></li>`)
+    .join('');
+
+  return `<div class="min-h-screen bg-white text-slate-900">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <a href="/" class="text-xl font-black tracking-tight text-[#0c4a3b]" aria-label="DSS Pro pradžia">DSS<span class="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span></a>
+        <nav aria-label="Statybų puslapio nuorodos" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600">
+          <a href="/#kainos" class="hover:text-emerald-800">Kainos</a>
+          <a href="/roi-skaiciuokle" class="hover:text-emerald-800">ROI skaičiuoklė</a>
+          <a href="/tinklarastis" class="hover:text-emerald-800">Tinklaraštis</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="bg-[#f2f8f5]">
+        <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.1fr_.9fr] lg:gap-12">
+          <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900">Mažoms statybos ir remonto įmonėms</p>
+            <h1 class="mt-5 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">${escapeHtml(constructionSafetyPage.heading)}</h1>
+            <p class="mt-5 max-w-2xl text-base leading-7 text-slate-600">Tvarkykite darbuotojų instruktavimus, žurnalus ir pasirašymo būsenas vienoje vietoje. Darbuotojų sąrašą galite importuoti iš Excel, o dokumentus darbuotojai patvirtina PIN kodu telefone.</p>
+            <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a href="/?demo=1" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">Išbandyti be registracijos</a>
+              <a href="/#kainos" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">Pasirinkti planą</a>
+            </div>
+          </div>
+          <img src="${escapeHtml(constructionSafetyPage.image)}" alt="Statybų darbuotojas su šalmu ir apsauginiais drabužiais" width="1024" height="683" fetchpriority="high" class="h-56 w-full rounded-2xl object-cover shadow-lg sm:h-72 lg:h-80">
+        </div>
+      </section>
+      <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div class="max-w-3xl"><h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Kai komanda dirba skirtinguose objektuose, dokumentus sunkiau suvaldyti</h2><p class="mt-3 leading-7 text-slate-600">Popieriniai žurnalai, išsibarsčiusios darbo vietos ir skirtingu laiku vykstantys instruktavimai apsunkina vadovo kasdienę kontrolę.</p></div>
+        <ul class="mt-7 grid gap-4 md:grid-cols-3">${problems}</ul>
+      </section>
+      <section class="bg-slate-50 px-5 py-12 sm:px-8 sm:py-16">
+        <div class="mx-auto max-w-6xl"><h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Kaip veikia DSS Pro statybos įmonėje?</h2><ol class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${steps}</ol></div>
+      </section>
+      <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">DSS dokumentų tvarkymo priemonės statybos komandai</h2>
+        <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${included}</div>
+        <p class="mt-5 text-xs leading-5 text-slate-500">PDF eksportas padeda pateikti turimus įrašus patikrinimo metu; konkrečių dokumentų formą ir elektroninio patvirtinimo tinkamumą vertinkite pagal jiems taikomus reikalavimus.</p>
+      </section>
+      <section class="bg-[#0c4a3b] px-5 py-10 text-white sm:px-8 sm:py-12">
+        <div class="mx-auto flex max-w-6xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-sm font-bold text-emerald-200">Aiški mėnesio kaina</p><h2 class="mt-2 text-2xl font-black">Iki 20 darbuotojų – 29,99 €/mėn.</h2><p class="mt-2 text-sm leading-6 text-emerald-50">Fiksuota plano kaina, ne mokestis už kiekvieną parašą.</p></div><a href="/#kainos" class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-lg bg-white px-5 py-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">Pasirinkti planą</a></div>
+      </section>
+      <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Dažniausiai užduodami klausimai</h2><div class="mt-5 divide-y divide-slate-200 border-y border-slate-200">${faqs}</div>
+      </section>
+      <section class="bg-slate-50 px-5 py-12 sm:px-8 sm:py-16">
+        <div class="mx-auto max-w-6xl"><div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Daugiau apie DSS dokumentus ir instruktavimus</h2><p class="mt-2 text-sm leading-6 text-slate-600">Praktiniai straipsniai ir įrankiai, kurie padės įvertinti savo procesus.</p></div><a href="/roi-skaiciuokle" class="text-sm font-semibold text-emerald-800 hover:text-emerald-950">ROI skaičiuoklė →</a></div><ul class="mt-5 grid gap-3 sm:grid-cols-2">${articles}</ul></div>
+      </section>
+      <section class="px-5 py-12 text-center sm:px-8 sm:py-16"><h2 class="text-2xl font-bold">Pažiūrėkite, kaip veikia DSS Pro</h2><p class="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600">Išbandykite demonstracinę aplinką arba pasirinkite planą savo komandai.</p><div class="mt-5 flex flex-col justify-center gap-3 sm:flex-row"><a href="/?demo=1" class="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">Išbandyti be registracijos</a><a href="/#kainos" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">Pasirinkti planą</a></div></section>
+    </main>
+    <footer class="border-t border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-500"><nav aria-label="Poraštės nuorodos" class="flex flex-wrap justify-center gap-x-5 gap-y-2"><a href="/" class="font-semibold text-emerald-800 hover:text-emerald-950">DSS Pro pradžia</a><a href="/tinklarastis" class="font-semibold text-emerald-800 hover:text-emerald-950">Tinklaraštis</a><a href="/kontaktai" class="font-semibold text-emerald-800 hover:text-emerald-950">Kontaktai</a></nav></footer>
+  </div>`;
+}
+
 export default async function handler(request, response) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.setHeader('Allow', 'GET, HEAD');
@@ -172,7 +250,12 @@ export default async function handler(request, response) {
       robots,
       structuredData: pageStructuredData(path, page),
     });
-    const html = replaceRootContent(shell, path === '/vdi-testai' ? renderVdiTestsContent() : '');
+    const body = path === '/vdi-testai'
+      ? renderVdiTestsContent()
+      : path === constructionSafetyPage.path
+        ? renderConstructionSafetyContent()
+        : '';
+    const html = replaceRootContent(shell, body);
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
     response.setHeader('Cache-Control', page.terms
       ? 'public, s-maxage=60, stale-while-revalidate=300'

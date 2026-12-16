@@ -7,6 +7,7 @@
     { "source": "/vdi-testai/", "destination": "/vdi-testai", "permanent": true },
     { "source": "/apie-mus/", "destination": "/apie-mus", "permanent": true },
     { "source": "/kontaktai/", "destination": "/kontaktai", "permanent": true },
+    { "source": "/darbu-sauga-statybai/", "destination": "/darbu-sauga-statybai", "permanent": true },
     { "source": "/roi-skaiciuokle/", "destination": "/roi-skaiciuokle", "permanent": true }
   ],
   "rewrites": [
@@ -18,6 +19,7 @@
     { "source": "/vdi-testai", "destination": "/api/public-page?path=/vdi-testai" },
     { "source": "/apie-mus", "destination": "/api/public-page?path=/apie-mus" },
     { "source": "/kontaktai", "destination": "/api/public-page?path=/kontaktai" },
+    { "source": "/darbu-sauga-statybai", "destination": "/api/public-page?path=/darbu-sauga-statybai" },
     { "source": "/roi-skaiciuokle", "destination": "/api/public-page?path=/roi-skaiciuokle" }
   ]
 }
