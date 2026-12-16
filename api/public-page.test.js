@@ -145,7 +145,8 @@ test('construction landing page prerenders its sales content and metadata', asyn
   assert.match(response.body, /<meta property="og:title" content="Darbų saugos sistema statybos įmonėms \| DSS Pro">/);
   assert.match(response.body, /<meta property="og:description" content="Elektroniniai darbų saugos žurnalai ir darbuotojų instruktavimas statybos įmonėms\./);
   assert.match(response.body, /<meta property="og:url" content="https:\/\/www\.dsspro\.lt\/darbu-sauga-statybai">/);
-  assert.match(response.body, /<meta property="og:image" content="https:\/\/www\.dsspro\.lt\/courses\/construction-ppe\.jpg">/);
+  assert.match(response.body, /<meta property="og:image" content="https:\/\/www\.dsspro\.lt\/courses\/darbu-sauga-statybai\.webp">/);
+  assert.match(response.body, /<img src="\/courses\/darbu-sauga-statybai\.webp" alt="Statybos darbuotojai su šalmais ir liemenėmis objekte, vienas pasirašo dokumentą telefone" width="1200" height="686"/);
   assert.match(response.body, /<h1[^>]*>Darbų saugos sistema statybos įmonėms<\/h1>/);
   assert.match(response.body, /href="\/\?demo=1"[^>]*>Išbandyti be registracijos/);
   assert.match(response.body, /href="\/#kainos"[^>]*>Pasirinkti planą/);

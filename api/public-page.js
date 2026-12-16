@@ -182,7 +182,7 @@ function renderConstructionSafetyContent() {
               <a href="/#kainos" class="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">Pasirinkti planą</a>
             </div>
           </div>
-          <img src="${escapeHtml(constructionSafetyPage.image)}" alt="Statybų darbuotojas su šalmu ir apsauginiais drabužiais" width="1024" height="683" fetchpriority="high" class="h-56 w-full rounded-2xl object-cover shadow-lg sm:h-72 lg:h-80">
+          <img src="${escapeHtml(constructionSafetyPage.image)}" alt="Statybos darbuotojai su šalmais ir liemenėmis objekte, vienas pasirašo dokumentą telefone" width="1200" height="686" fetchpriority="high" class="h-56 w-full rounded-2xl object-cover shadow-lg sm:h-72 lg:h-80">
         </div>
       </section>
       <section class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">

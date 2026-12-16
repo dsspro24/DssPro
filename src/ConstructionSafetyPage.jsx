@@ -38,10 +38,10 @@ export default function ConstructionSafetyPage() {
           </div>
           <img
             src={constructionSafetyPage.image}
-            alt="Statybų darbuotojas su šalmu ir apsauginiais drabužiais"
+            alt="Statybos darbuotojai su šalmais ir liemenėmis objekte, vienas pasirašo dokumentą telefone"
             className="h-56 w-full rounded-2xl object-cover shadow-lg sm:h-72 lg:h-80"
-            width="1024"
-            height="683"
+            width="1200"
+            height="686"
             fetchPriority="high"
           />
         </div>

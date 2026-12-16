@@ -3,7 +3,7 @@ export const constructionSafetyPage = {
   title: 'Darbų saugos sistema statybos įmonėms | DSS Pro',
   description: 'Elektroniniai darbų saugos žurnalai ir darbuotojų instruktavimas statybos įmonėms. Darbuotojų importas iš Excel, parašai PIN kodu telefone, fiksuota kaina nuo 29,99 €/mėn.',
   heading: 'Darbų saugos sistema statybos įmonėms',
-  image: '/courses/construction-ppe.jpg',
+  image: '/courses/darbu-sauga-statybai.webp',
   problems: [
     'Popieriniai žurnalai lieka viename objekte, o darbuotojai ir darbai vyksta skirtingose vietose.',
     'Instruktavimai gali vėluoti, o vadovui ne visada paprasta greitai rasti, kas susipažino ir pasirašė.',
