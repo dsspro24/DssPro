@@ -468,6 +468,7 @@ function DemoApp({ cloudMode = false }) {
                 {sandboxStartError && <p role="alert" className="mt-4 max-w-md text-sm text-rose-700">{sandboxStartError}</p>}
                 <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
                   <span className="inline-flex items-center gap-2"><Check size={16} className="text-emerald-700" /> Darbuotojai prisijungia kvietimu</span>
+                  <span className="inline-flex items-center gap-2"><Check size={16} className="text-emerald-700" /> Darbuotojų importas iš CSV/Excel</span>
                   <span className="inline-flex items-center gap-2"><Check size={16} className="text-emerald-700" /> Dokumentai eksportuojami į PDF</span>
                 </div>
               </div>
