@@ -23,7 +23,9 @@ import {
   Key,
   CreditCard,
   FileBarChart,
-  BellRing
+  BellRing,
+  Menu,
+  X,
 } from 'lucide-react';
 
 const LocalWorkspace = lazy(() => import('./LocalWorkspace.jsx'));
@@ -156,6 +158,7 @@ function DemoApp({ cloudMode = false }) {
   const [sandboxContent, setSandboxContent] = useState(null);
   const [sandboxStarting, setSandboxStarting] = useState(false);
   const [sandboxStartError, setSandboxStartError] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userRole, setUserRole] = useState('darbuotojas'); // 'darbuotojas' | 'dss' | 'vadovas' | 'kurejas'
   const [activeTab, setActiveTab] = useState('skydelis'); 
   const [courseFilter, setCourseFilter] = useState('visi'); // 'visi' | 'mano' | 'baigti'
@@ -429,7 +432,7 @@ function DemoApp({ cloudMode = false }) {
             <a href="#pradzia" className="flex items-center gap-2" aria-label="DSS Pro pradžia">
               <span className="text-xl font-black tracking-tight text-[#0c4a3b]">DSS<span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span></span>
             </a>
-            <nav aria-label="Pagrindinė navigacija" className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+            <nav aria-label="Pagrindinė navigacija" className="hidden items-center gap-8 text-sm font-medium text-slate-600 min-[769px]:flex">
               <a className="transition hover:text-emerald-800" href="#kaip-veikia">Kaip veikia</a>
               <a className="transition hover:text-emerald-800" href="#galimybes">Galimybės</a>
               <a className="transition hover:text-emerald-800" href="#kainos">Kainos</a>
@@ -437,17 +440,39 @@ function DemoApp({ cloudMode = false }) {
             </nav>
             <button
               onClick={() => { setCurrentPage('app'); setActiveTab('skydelis'); }}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-700 hover:text-emerald-800"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-700 hover:text-emerald-800 max-[768px]:hidden"
             >
               Prisijungti
             </button>
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Uždaryti meniu' : 'Atidaryti meniu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-primary-navigation"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-300 text-slate-700 max-[768px]:inline-flex"
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
+          {mobileMenuOpen && <nav id="mobile-primary-navigation" aria-label="Mobili navigacija" className="border-t border-slate-200 px-5 py-3 min-[769px]:hidden">
+            <div className="mx-auto grid max-w-7xl gap-1">
+              <a className="flex min-h-12 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-emerald-50" href="#kainos" onClick={() => setMobileMenuOpen(false)}>Kainos</a>
+              <button type="button" className="flex min-h-12 items-center rounded-lg px-4 text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50" disabled={sandboxStarting} onClick={() => { setMobileMenuOpen(false); void startSandbox(); }}>Demo</button>
+              <a className="flex min-h-12 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-emerald-50" href="/tinklarastis" onClick={() => setMobileMenuOpen(false)}>Tinklaraštis</a>
+              <a className="flex min-h-12 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-emerald-50" href="/roi-skaiciuokle" onClick={() => setMobileMenuOpen(false)}>ROI skaičiuoklė</a>
+              <a className="flex min-h-12 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-emerald-50" href="/vdi-testai" onClick={() => setMobileMenuOpen(false)}>VDI testai</a>
+              <a className="flex min-h-12 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-emerald-50" href="/apie-mus" onClick={() => setMobileMenuOpen(false)}>Apie mus</a>
+              <a className="flex min-h-12 items-center rounded-lg px-4 text-sm font-semibold text-slate-700 hover:bg-emerald-50" href="/kontaktai" onClick={() => setMobileMenuOpen(false)}>Kontaktai</a>
+              <button type="button" className="flex min-h-12 items-center rounded-lg px-4 text-left text-sm font-semibold text-emerald-900 hover:bg-emerald-50" onClick={() => { setMobileMenuOpen(false); setCurrentPage('app'); setActiveTab('skydelis'); }}>Prisijungti</button>
+            </div>
+          </nav>}
         </header>
 
         <main id="pradzia">
           <section className="overflow-hidden bg-[#f2f8f5]">
-            <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
-              <div>
+            <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24 max-[768px]:grid-cols-1">
+              <div className="max-[768px]:min-w-0">
                 <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900">
                   <Sparkles size={14} className="text-emerald-700" /> Darbuotojų saugos procesai vienoje sistemoje
                 </div>
@@ -457,11 +482,11 @@ function DemoApp({ cloudMode = false }) {
                 <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
                   Pamirškite popierinius segtuvus. Priskirkite darbuotojams instrukcijas, o jie susipažinimą ir dokumentus patvirtins PIN kodu telefonu.
                 </p>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <button onClick={scrollToSignup} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0c4a3b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition hover:bg-emerald-900">
+                <div className="mt-8 flex flex-col gap-3 min-[769px]:flex-row">
+                  <button onClick={scrollToSignup} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0c4a3b] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/10 transition hover:bg-emerald-900 max-[768px]:w-full max-[768px]:min-w-0">
                     Peržiūrėti planus <ChevronRight size={17} />
                   </button>
-                  <button onClick={startSandbox} disabled={sandboxStarting} className="rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-wait disabled:opacity-70">
+                  <button onClick={startSandbox} disabled={sandboxStarting} className="rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-700 hover:text-emerald-900 disabled:cursor-wait disabled:opacity-70 max-[768px]:w-full max-[768px]:min-w-0">
                     {sandboxStarting ? 'Ruošiama demo aplinka…' : 'Išbandyti be registracijos'}
                   </button>
                 </div>
@@ -473,7 +498,7 @@ function DemoApp({ cloudMode = false }) {
                 </div>
               </div>
 
-              <div className="relative mx-auto w-full max-w-xl">
+              <div className="relative mx-auto w-full max-w-xl max-[768px]:min-w-0">
                 <div className="absolute -inset-5 rounded-[2rem] bg-emerald-200/50 blur-2xl" aria-hidden="true" />
                 <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-emerald-950/10">
                   <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">

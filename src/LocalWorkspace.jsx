@@ -13283,11 +13283,11 @@ function ReportCategoryFilters({ resources, selectedType, onTypeChange }) {
     { value: 'Kortelė', label: 'Kortelės' },
     { value: 'Protokolas', label: 'Protokolai' },
   ];
-  return <div className="flex gap-1 overflow-x-auto" role="group" aria-label="Ataskaitų kategorijos">
+  return <div className="flex gap-1 overflow-x-auto max-[768px]:grid max-[768px]:grid-cols-2 max-[768px]:overflow-visible" role="group" aria-label="Ataskaitų kategorijos">
     {categories.map(({ value, label }) => {
       const count = resources.filter((resource) => resource.type === value).length;
       const isSelected = selectedType === value;
-      return <button key={value} type="button" aria-pressed={isSelected} onClick={() => onTypeChange(value)} className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${isSelected ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
+      return <button key={value} type="button" aria-pressed={isSelected} onClick={() => onTypeChange(value)} className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors max-[768px]:w-full max-[768px]:min-w-0 max-[768px]:justify-center ${isSelected ? 'border-emerald-800 bg-emerald-800 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
         {label}<span className={`text-xs tabular-nums ${isSelected ? 'text-emerald-100' : 'text-slate-500'}`}>{count}</span>
       </button>;
     })}
