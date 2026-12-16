@@ -15,6 +15,7 @@ import {
   getOrganizationPresetResourceIds,
   normalizeOrganizationResourcePresets,
 } from './lib/organizationResourcePresets.js';
+import { getEmployeePresetNameForResourcePreset } from './lib/employeeImport.js';
 const defaultFamiliarizationTopics = [
   'Psichologinio smurto, diskriminacijos ir priekabiavimo prevencijos politika;',
   'Darbuotojų saugos ir sveikatos politika;',
@@ -131,6 +132,7 @@ import TrainingMaterials from './TrainingMaterials.jsx';
 const BlogAdmin = lazy(() => import('./Blog.jsx').then(({ BlogAdmin: Component }) => ({ default: Component })));
 const TermsSettings = lazy(() => import('./TermsOfService.jsx').then(({ TermsSettings: Component }) => ({ default: Component })));
 const PrivacyConsentAdmin = lazy(() => import('./PrivacyConsentAdmin.jsx'));
+const EmployeeImport = lazy(() => import('./EmployeeImport.jsx'));
 
 function printPdfHtml(html, title) {
   const frame = document.createElement('iframe');
@@ -1479,6 +1481,18 @@ function createInitialCloudWorkspace(organization, managerName = '', defaultReso
       requiredSigners: resource.requiredSigners ?? resource.defaultSettings?.requiredSigners ?? ['Darbuotojas'],
       validityMonths: resource.validityMonths ?? resource.defaultSettings?.validityMonths ?? 12,
     }]));
+  const defaultEmployeePresetResourceIds = resourcePresetId
+    ? defaultResourceIds.filter((resourceId) => creatorResources.some((resource) => (
+      resource.id === resourceId && isEmployeeAssignableResource(resource)
+    )))
+    : [];
+  const defaultEmployeePreset = defaultEmployeePresetResourceIds.length
+    ? {
+      id: `assignment-preset-${crypto.randomUUID()}`,
+      name: getEmployeePresetNameForResourcePreset(resourcePresetId),
+      resourceIds: defaultEmployeePresetResourceIds,
+    }
+    : null;
   const cloudOrganization = {
     ...organizationTemplate,
     id: organization.id,
@@ -1490,7 +1504,8 @@ function createInitialCloudWorkspace(organization, managerName = '', defaultReso
     commissionPins: {},
     dss: [],
     dssInvitations: [],
-    employeeAssignmentPresets: [],
+    employeeAssignmentPresets: defaultEmployeePreset ? [defaultEmployeePreset] : [],
+    employeeAssignmentPresetInitialized: Boolean(resourcePresetId),
     ...(resourcePresetId ? { resourcePresetId } : {}),
     resourceSettings: defaultResourceSettings,
     resources: defaultResourceIds,
@@ -1982,6 +1997,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
   const [employeeAssignmentSaving, setEmployeeAssignmentSaving] = useState(false);
   const [employeeResourceDraft, setEmployeeResourceDraft] = useState([]);
   const [employeeSignerDraft, setEmployeeSignerDraft] = useState({});
+  const [employeeImportOpen, setEmployeeImportOpen] = useState(false);
   const [taskFilter, setTaskFilter] = useState('visos');
   const [taskSearch, setTaskSearch] = useState('');
   const [specialistQuery, setSpecialistQuery] = useState('');
@@ -2032,6 +2048,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
   const skipNextWorkspaceAutosaveRef = useRef(false);
   const employeeAssignmentRpcInFlightRef = useRef(false);
   const employeeLimitUpgradePendingRef = useRef(false);
+  const employeeImportWorkspaceRef = useRef(null);
   const reportWorkspaceSaveFailureRef = useRef(null);
   const commissionRevocationInFlightRef = useRef(new Set());
   const previewFrameRef = useRef(null);
@@ -4407,12 +4424,27 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     const availableResourceIds = requestedResourceIds.filter((resourceId) => data.resources.some((resource) => resource.id === resourceId && !resource.organizationId));
     const unavailableCount = requestedResourceIds.length - availableResourceIds.length;
     const companyResourceIds = currentOrg.resources.filter((resourceId) => data.resources.some((resource) => resource.id === resourceId && resource.organizationId === currentOrg.id));
+    const employeePresets = currentOrg.employeeAssignmentPresets ?? [];
+    const isFirstPresetSelection = !currentOrg.resourcePresetId && !currentOrg.employeeAssignmentPresetInitialized;
+    const shouldCreateEmployeePreset = isFirstPresetSelection && employeePresets.length === 0;
+    const employeePresetResourceIds = shouldCreateEmployeePreset
+      ? availableResourceIds.filter((resourceId) => isEmployeeAssignableResource(data.resources.find((resource) => resource.id === resourceId)))
+      : [];
+    const defaultEmployeePreset = shouldCreateEmployeePreset && employeePresetResourceIds.length
+      ? {
+        id: `assignment-preset-${crypto.randomUUID()}`,
+        name: getEmployeePresetNameForResourcePreset(preset.id),
+        resourceIds: employeePresetResourceIds,
+      }
+      : null;
     updateOrg(currentOrg.id, (org) => ({
       ...org,
       resourcePresetId: preset.id,
       resources: [...new Set([...companyResourceIds, ...availableResourceIds])],
+      employeeAssignmentPresetInitialized: true,
+      ...(defaultEmployeePreset ? { employeeAssignmentPresets: [defaultEmployeePreset] } : {}),
     }));
-    setNotice(`Priskyrimai nustatyti pagal „${preset.label}“. Šablonų varneles galite koreguoti žemiau.${unavailableCount ? ` Kataloge nerasta ${unavailableCount} rinkinio šablonų.` : ''}`);
+    setNotice(`Priskyrimai nustatyti pagal „${preset.label}“. Šablonų varneles galite koreguoti žemiau.${defaultEmployeePreset ? ` Sukurtas darbuotojų ruošinys „${defaultEmployeePreset.name}“.` : ''}${unavailableCount ? ` Kataloge nerasta ${unavailableCount} rinkinio šablonų.` : ''}`);
   };
 
   const createEmployeePosition = (name, selectPosition) => {
@@ -7448,6 +7480,141 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     }
   };
 
+  const startEmployeeImportSession = (organizationId) => {
+    if (!cloudMode || !currentOrg || currentOrg.id !== organizationId) return;
+    employeeImportWorkspaceRef.current = { organizationId, data };
+  };
+
+  const endEmployeeImportSession = () => {
+    employeeImportWorkspaceRef.current = null;
+  };
+
+  const inviteImportedEmployee = async (employeeDetails, requestedResourceIds) => {
+    if (!cloudMode || userRole !== 'vadovas' || !currentOrg) {
+      throw new Error('Darbuotojų importas galimas tik įmonės vadovui.');
+    }
+    if (isEmployeeAdditionBlocked) {
+      throw new Error('Įmonės prenumerata neaktyvi arba darbo sritis tik skaitoma.');
+    }
+    if (currentSubscription && !currentSubscriptionPlan) {
+      throw new Error('Nepavyko nustatyti aktyvaus prenumeratos plano darbuotojų limito.');
+    }
+
+    const importSession = employeeImportWorkspaceRef.current?.organizationId === currentOrg.id
+      ? employeeImportWorkspaceRef.current
+      : { organizationId: currentOrg.id, data };
+    const workspace = importSession.data;
+    const organization = workspace.organizations.find((item) => item.id === currentOrg.id);
+    if (!organization) throw new Error('Įmonės darbo srities rasti nepavyko.');
+
+    const existingEmployeeCount = workspace.employees.filter((employee) => employee.orgId === organization.id).length
+      + pendingEmployeeInvites.filter((employee) => employee.orgId === organization.id).length;
+    if (currentSubscriptionPlan?.employee_limit != null
+      && existingEmployeeCount >= currentSubscriptionPlan.employee_limit) {
+      throw new Error('Pasiektas plano darbuotojų limitas.');
+    }
+
+    const email = employeeDetails.email.trim().toLocaleLowerCase('lt');
+    const invitedAt = new Date().toISOString();
+    const assignedResourceIds = expandProtocolResourceAssignments(
+      requestedResourceIds.filter((resourceId) => organization.resources.includes(resourceId)),
+      workspace.resources,
+      organization,
+    ).filter((resourceId) => organization.resources.includes(resourceId));
+    const requiredSignersByResource = Object.fromEntries(assignedResourceIds.map((resourceId) => {
+      const resource = workspace.resources.find((item) => item.id === resourceId);
+      return [resourceId, [...new Set(['Darbuotojas', ...getRequiredSigners(resource, organization, null)])]];
+    }));
+    const newEmployee = {
+      id: `emp-${crypto.randomUUID()}`,
+      orgId: organization.id,
+      name: `${employeeDetails.firstName.trim()} ${employeeDetails.lastName.trim()}`.trim(),
+      email,
+      contractNumber: employeeDetails.contractNumber.trim(),
+      position: employeeDetails.position.trim() || 'Darbuotojas',
+      status: 'Pakviestas',
+      inviteCount: 1,
+      invitedAt,
+      medicalCertificateValidUntil: employeeDetails.medicalCertificateValidUntil || '',
+      medicalCertificateReminderDate: getMedicalCertificateReminderDate(employeeDetails.medicalCertificateValidUntil),
+      resourceIds: assignedResourceIds,
+      requiredSignersByResource,
+      sizes: { shoes: '', clothes: '', pants: '', jacket: '', height: '', weight: '', helmet: '' },
+      progressByResource: {},
+      testResults: [],
+      pin: '',
+    };
+    const organizationEmployees = [
+      ...workspace.employees.filter((employee) => employee.orgId === organization.id),
+      ...(workspace.archivedEmployees ?? []).filter((record) => record.orgId === organization.id).map((record) => record.employee),
+    ];
+    const organizationResources = workspace.resources.filter((resource) => organization.resources.includes(resource.id));
+    const numberedEmployee = assignEmployeeResourceSequenceNumbers(
+      newEmployee,
+      organizationEmployees,
+      assignedResourceIds,
+      organizationResources,
+      [],
+    );
+    const { batches, resourceIds } = addEmployeeToProtocolBatches(workspace, numberedEmployee);
+    const employeeToInvite = assignEmployeeResourceSequenceNumbers(
+      { ...numberedEmployee, resourceIds },
+      organizationEmployees,
+      resourceIds,
+      organizationResources,
+      [],
+    );
+
+    const { error, data: invitationResult } = await supabase.functions.invoke('invite-employee', {
+      body: {
+        organizationId: organization.id,
+        employee: employeeToInvite,
+        protocolBatches: batches,
+        redirectTo: window.location.origin,
+      },
+    });
+    if (error) {
+      let message = error.message;
+      if (error.context instanceof Response) {
+        const details = await error.context.clone().json().catch(() => null);
+        message = details?.error ?? message;
+      }
+      throw new Error(message);
+    }
+
+    const nextWorkspace = {
+      ...workspace,
+      employees: [...workspace.employees, employeeToInvite],
+      protocolBatches: batches,
+    };
+    employeeImportWorkspaceRef.current = { organizationId: organization.id, data: nextWorkspace };
+    setData((current) => {
+      const existingIds = new Set(current.employees.map((employee) => employee.id));
+      const nextBatches = new Map(current.protocolBatches.map((batch) => [batch.id, batch]));
+      batches.forEach((batch) => {
+        const existing = nextBatches.get(batch.id);
+        nextBatches.set(batch.id, existing
+          ? {
+            ...existing,
+            ...batch,
+            employeeIds: [...new Set([...(existing.employeeIds ?? []), ...(batch.employeeIds ?? [])])],
+          }
+          : batch);
+      });
+      return {
+        ...current,
+        employees: existingIds.has(employeeToInvite.id) ? current.employees : [...current.employees, employeeToInvite],
+        protocolBatches: [...nextBatches.values()],
+      };
+    });
+    setEmployeePage(Math.ceil((existingEmployeeCount + 1) / employeePageSize));
+    return {
+      ...employeeToInvite,
+      existingAccount: invitationResult?.existingAccount === true,
+      invitationEmailSent: invitationResult?.invitationEmailSent === true,
+    };
+  };
+
   const saveAssignmentPreset = (event) => {
     event.preventDefault();
     if (!currentOrg || !assignmentPresetDraft.name.trim()) return;
@@ -10055,6 +10222,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                   <label className="relative block w-full sm:max-w-xs"><span className="sr-only">Ieškoti darbuotojų</span><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input type="search" className={`${inputClass} pl-9`} value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.target.value); setEmployeePage(1); }} placeholder="Ieškoti..." /></label>
                   <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
                     <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700" onClick={() => { setAssignmentPresetDraft({ id: '', name: '', resourceIds: [] }); document.getElementById('assignment-presets-dialog')?.showModal(); }}><Settings2 size={16} />Ruošiniai ({currentOrg?.employeeAssignmentPresets?.length ?? 0})</button>
+                    {cloudMode && userRole === 'vadovas' && <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-600 bg-white px-3.5 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan)} title={isDssSubscriptionInactive ? inactiveDssSubscriptionNotice : isWorkspaceReadOnly ? 'Prenumerata pasibaigė: darbuotojų importuoti negalima duomenų peržiūros laikotarpiu.' : currentSubscription && !currentSubscriptionPlan ? 'Nepavyko nustatyti aktyvaus plano darbuotojų limito.' : undefined} onClick={() => setEmployeeImportOpen(true)}><Upload size={16} />Importuoti darbuotojus</button>}
                     <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" disabled={isEmployeeAdditionBlocked} title={isDssSubscriptionInactive ? inactiveDssSubscriptionNotice : isWorkspaceReadOnly ? 'Prenumerata pasibaigė: darbuotojų pridėti negalima duomenų peržiūros laikotarpiu.' : undefined} onClick={openEmployeeInviteDialog}><Plus size={16} />Pridėti darbuotoją</button>
                   </div>
                 </div>
@@ -10132,6 +10300,29 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                   </div>
                 </div>
               </Panel>}
+              {employeeImportOpen && cloudMode && userRole === 'vadovas' && currentOrg && <Suspense fallback={<p role="status" className="text-sm text-slate-600">Įkeliamas darbuotojų importas…</p>}>
+                <EmployeeImport
+                  key={currentOrg.id}
+                  organizationId={currentOrg.id}
+                  employees={orgEmployees}
+                  archivedEmployees={archivedOrgEmployees}
+                  presets={currentOrg.employeeAssignmentPresets ?? []}
+                  employeeLimit={currentSubscriptionPlan?.employee_limit ?? null}
+                  employeeSeatCount={currentEmployeePlanSeatCount}
+                  isBlocked={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan)}
+                  blockReason={currentSubscription && !currentSubscriptionPlan
+                    ? 'Nepavyko nustatyti aktyvaus prenumeratos plano darbuotojų limito.'
+                    : isDssSubscriptionInactive
+                      ? inactiveDssSubscriptionNotice
+                      : isWorkspaceReadOnly
+                        ? 'Prenumerata pasibaigė: darbuotojų importuoti negalima duomenų peržiūros laikotarpiu.'
+                        : undefined}
+                  onImportEmployee={inviteImportedEmployee}
+                  onImportSessionStart={startEmployeeImportSession}
+                  onImportSessionEnd={endEmployeeImportSession}
+                  onClose={() => setEmployeeImportOpen(false)}
+                />
+              </Suspense>}
               {canManageSelectedWorkspace && !sandboxMode && <dialog id="invite-employee-dialog" className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl backdrop:bg-slate-950/60">
                 <form onSubmit={inviteEmployee} className="space-y-5">
                   <div className="flex items-start justify-between gap-4"><div><h2 className="text-lg font-bold">{matchingArchivedEmployee ? 'Grąžinti darbuotoją į darbą' : 'Pakviesti darbuotoją'}</h2><p className="mt-1 text-sm text-slate-500">{matchingArchivedEmployee ? 'Bus sukurtas naujas darbo įrašas. Ankstesnis archyvas liks nepakeistas, o paskyra ir PIN išliks tie patys.' : 'Įveskite darbuotojo duomenis ir parinkite dokumentus.'}</p></div><button type="button" aria-label="Uždaryti darbuotojo formą" className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900" onClick={() => document.getElementById('invite-employee-dialog')?.close()}><X size={20} /></button></div>
