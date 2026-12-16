@@ -33,6 +33,8 @@ Kai nustatyti `VITE_SUPABASE_URL` ir `VITE_SUPABASE_ANON_KEY`, aplikacija vietoj
 
 Darbuotojų sąraše vadovas gali importuoti CSV/XLSX failą iki 2 MB ir 500 darbuotojų eilučių. Prieš importą vadovas patvirtina stulpelių susiejimą ir peržiūros duomenis; darbuotojai kuriami per esamą `invite-employee` funkciją, o pasirinktas darbuotojo ruošinys nurodo priskiriamus dokumentus. Naujoje įmonėje bibliotekos krypties rinkinys naudojamas pradiniam darbuotojo ruošiniui sukurti, jei ruošinių dar nėra.
 
+Darbuotojų sąrašo kvietimo būsenai naudojamas susietos Supabase Auth paskyros pirmojo prisijungimo faktas; tam reikia pritaikyti migraciją `supabase/migrations/20261216110000_employee_first_login_status.sql`.
+
 ## Tinklaraštis
 
 Viešas tinklaraštis pasiekiamas adresu `/tinklarastis`, o straipsniai – `/tinklarastis/<slug>`. Tinklaraščio puslapis ir jo administravimo skiltis įkeliami atskirai nuo įprastos darbo srities. Prisijungęs turinio kūrėjas gali kurti, redaguoti, skelbti, slėpti juodraščiuose ir ištrinti straipsnius. Viešai pasiekiami tik paskelbti įrašai; prieigą užtikrina `blog_posts` RLS taisyklės.

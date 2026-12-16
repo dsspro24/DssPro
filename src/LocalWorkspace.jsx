@@ -15,6 +15,7 @@ import {
   getOrganizationPresetResourceIds,
   normalizeOrganizationResourcePresets,
 } from './lib/organizationResourcePresets.js';
+import { canResendEmployeeInvite } from './lib/employeeInvitationStatus.js';
 import { getEmployeePresetNameForResourcePreset } from './lib/employeeImport.js';
 const defaultFamiliarizationTopics = [
   'Psichologinio smurto, diskriminacijos ir priekabiavimo prevencijos politika;',
@@ -2005,6 +2006,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
   const [employeeForm, setEmployeeForm] = useState({ firstName: '', lastName: '', email: '', contractNumber: '', position: '', medicalCertificateValidUntil: '' });
   const [inviteSubmitting, setInviteSubmitting] = useState(false);
   const [employeeInviteResendingId, setEmployeeInviteResendingId] = useState('');
+  const [employeeLoginStatus, setEmployeeLoginStatus] = useState({ organizationId: '', states: {}, error: '' });
   const openInviteForRehire = useRef(false);
   const [pendingEmployeeInvites, setPendingEmployeeInvites] = useState([]);
   const [dssInvitationActionId, setDssInvitationActionId] = useState('');
@@ -3615,6 +3617,62 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     ...orgEmployees,
     ...pendingEmployeeInvites.filter((employee) => employee.orgId === currentOrg?.id),
   ], [orgEmployees, pendingEmployeeInvites, currentOrg?.id]);
+  const employeeLoginStatusEmployeeIds = managerDashboardEmployees
+    .filter((employee) => !employee.invitePending)
+    .map((employee) => employee.id);
+  const employeeLoginStatusEmployeeKey = employeeLoginStatusEmployeeIds.join('\u001f');
+  const employeeLoginStates = employeeLoginStatus.organizationId === currentOrg?.id
+    ? employeeLoginStatus.states
+    : {};
+  useEffect(() => {
+    if (!cloudMode || userRole !== 'vadovas' || !currentOrg?.id) {
+      setEmployeeLoginStatus({ organizationId: '', states: {}, error: '' });
+      return undefined;
+    }
+
+    const organizationId = currentOrg.id;
+    const employeeIds = employeeLoginStatusEmployeeKey ? employeeLoginStatusEmployeeKey.split('\u001f') : [];
+    let active = true;
+    let requestInFlight = false;
+    const refreshLoginStatuses = async () => {
+      if (requestInFlight) return;
+      if (!employeeIds.length) {
+        setEmployeeLoginStatus({ organizationId, states: {}, error: '' });
+        return;
+      }
+
+      requestInFlight = true;
+      try {
+        const { data: loginStatusRows, error } = await supabase.rpc('get_employee_login_statuses', {
+          input_organization_id: organizationId,
+        });
+        if (error) throw error;
+        if (!active) return;
+        const states = Object.fromEntries(employeeIds.map((employeeId) => [employeeId, false]));
+        (loginStatusRows ?? []).forEach((row) => {
+          if (Object.prototype.hasOwnProperty.call(states, row.employee_id)) states[row.employee_id] = row.has_logged_in === true;
+        });
+        setEmployeeLoginStatus({ organizationId, states, error: '' });
+      } catch {
+        if (active) {
+          setEmployeeLoginStatus((current) => current.organizationId === organizationId
+            ? { ...current, error: 'Pirmojo prisijungimo būsenos patikrinti nepavyko. Atnaujinkite puslapį arba bandykite vėliau.' }
+            : { organizationId, states: {}, error: 'Pirmojo prisijungimo būsenos patikrinti nepavyko. Atnaujinkite puslapį arba bandykite vėliau.' });
+        }
+      } finally {
+        requestInFlight = false;
+      }
+    };
+
+    void refreshLoginStatuses();
+    const intervalId = window.setInterval(refreshLoginStatuses, 60_000);
+    window.addEventListener('focus', refreshLoginStatuses);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', refreshLoginStatuses);
+    };
+  }, [cloudMode, userRole, currentOrg?.id, employeeLoginStatusEmployeeKey]);
   const currentEmployeePlanSeatCount = managerDashboardEmployees.length;
   const employeePlanLimitReached = currentSubscriptionPlan
     && currentEmployeePlanSeatCount >= currentSubscriptionPlan.employee_limit;
@@ -4100,6 +4158,9 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     return statuses.length ? 'atlikta' : employee.status === 'Pakviestas' ? 'truksta' : 'nepriskirta';
   };
   const getEmployeeDashboardBadge = (employee, resources) => {
+    if (cloudMode && userRole === 'vadovas' && employeeLoginStates[employee.id] === false) {
+      return { label: 'Kvietimo nepriėmė', cls: 'bg-rose-100 text-rose-800', Icon: CircleX };
+    }
     const statuses = resources.map((resource) => getTaskStatus(employee, resource).key);
     if (statuses.length && statuses.every((status) => status === 'signed')) return { label: 'Pasirašyta', cls: 'bg-emerald-100 text-emerald-800', Icon: CircleCheck };
     const awaitingDss = statuses.includes('awaitingDss');
@@ -10226,6 +10287,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                     <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" disabled={isEmployeeAdditionBlocked} title={isDssSubscriptionInactive ? inactiveDssSubscriptionNotice : isWorkspaceReadOnly ? 'Prenumerata pasibaigė: darbuotojų pridėti negalima duomenų peržiūros laikotarpiu.' : undefined} onClick={openEmployeeInviteDialog}><Plus size={16} />Pridėti darbuotoją</button>
                   </div>
                 </div>
+                {cloudMode && userRole === 'vadovas' && employeeLoginStatus.organizationId === currentOrg?.id && employeeLoginStatus.error && <p role="alert" className="mb-3 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{employeeLoginStatus.error}</p>}
                 <div className="mb-3 flex items-center justify-between gap-3 text-sm text-slate-500"><span>Rasta darbuotojų: <span className="font-semibold text-slate-800">{filteredOrgEmployees.length}</span></span></div>
                 <div className="space-y-3 xl:hidden">{paginatedOrgEmployees.map((employee) => {
                   const assignedResources = employee.invitePending ? [] : (employee.resourceIds ?? []).filter((id) => currentOrg.resources.includes(id)).map((id) => data.resources.find((resource) => resource.id === id)).filter(Boolean);
@@ -10233,6 +10295,8 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                   const medicalDateExpired = isDateExpired(medicalDate, validityCheckTime);
                   const MedicalIcon = !medicalDate ? CircleAlert : medicalDateExpired ? CircleX : CircleCheck;
                   const needsReminder = !employee.invitePending && (employee.status === 'Pakviestas' || assignedResources.some((resource) => ['todo', 'started', 'unsigned', 'expired'].includes(getTaskStatus(employee, resource).key)));
+                  const canResendInvite = !employee.invitePending && !sandboxMode && canResendEmployeeInvite(employee, employeeLoginStates[employee.id]);
+                  const needsTaskReminder = needsReminder && employee.status !== 'Pakviestas';
                   const badge = getEmployeeDashboardBadge(employee, assignedResources);
                   const BadgeIcon = badge.Icon;
                   return <article className="rounded-lg border border-slate-200 bg-white p-3" key={employee.id}>
@@ -10247,7 +10311,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                         <span className="flex items-center gap-1.5"><input type="date" aria-label={`Sveikatos pažymėjimo galiojimas: ${employee.name}`} disabled={employee.invitePending} className={`w-32 rounded-md border px-1.5 py-1.5 text-xs tabular-nums outline-none focus:ring-2 focus:ring-blue-100 ${medicalDate ? medicalDateExpired ? 'border-rose-200 bg-rose-50 text-rose-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-500'}`} value={medicalDate ?? ''} onChange={(event) => updateMedicalCertificateDate(employee.id, event.target.value)} /><MedicalIcon size={15} className={`shrink-0 ${medicalDate ? medicalDateExpired ? 'text-rose-600' : 'text-emerald-600' : 'text-slate-400'}`} /></span>
                       </label>
                     </div>
-                    <div inert={employee.invitePending} className={`mt-3 flex justify-end gap-1 border-t border-slate-100 pt-2 ${employee.invitePending ? 'opacity-40' : ''}`}><button type="button" title={`Peržiūrėti ${employee.name}`} aria-label={`Peržiūrėti ${employee.name}`} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeDetails(employee.id)}><Eye size={17} /></button><button type="button" title={`Redaguoti ${employee.name}`} aria-label={`Redaguoti ${employee.name}`} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeEditor(employee)}><Pencil size={17} /></button>{needsReminder && <button type="button" disabled={employeeInviteResendingId === employee.id} title={employee.status === 'Pakviestas' ? `Persiųsti kvietimą ${employee.name}` : `Siųsti priminimą ${employee.name}`} aria-label={employee.status === 'Pakviestas' ? `Persiųsti kvietimą ${employee.name}` : `Siųsti priminimą ${employee.name}`} className="rounded-md border border-amber-300 p-1.5 text-amber-700 hover:bg-amber-50 disabled:opacity-50" onClick={() => remindEmployee(employee)}><BellRing size={17} /></button>}{hasEmployeeSignatures(employee.id) ? <button type="button" title={`Archyvuoti ${employee.name}`} aria-label={`Archyvuoti ${employee.name}`} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700" onClick={() => archiveEmployee(employee)}><Archive size={17} /></button> : <button type="button" title={`Ištrinti ${employee.name}`} aria-label={`Ištrinti ${employee.name}`} className="rounded-md border border-rose-300 p-1.5 text-rose-700 hover:bg-rose-50" onClick={() => deleteEmployee(employee)}><Trash2 size={17} /></button>}</div>
+                    <div inert={employee.invitePending} className={`mt-3 flex justify-end gap-1 border-t border-slate-100 pt-2 ${employee.invitePending ? 'opacity-40' : ''}`}><button type="button" title={`Peržiūrėti ${employee.name}`} aria-label={`Peržiūrėti ${employee.name}`} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeDetails(employee.id)}><Eye size={17} /></button><button type="button" title={`Redaguoti ${employee.name}`} aria-label={`Redaguoti ${employee.name}`} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeEditor(employee)}><Pencil size={17} /></button>{canResendInvite && <button type="button" disabled={employeeInviteResendingId === employee.id} title="Siųsti kvietimą dar kartą" aria-label={`Siųsti kvietimą dar kartą ${employee.name}`} className="rounded-md border border-rose-300 p-1.5 text-rose-700 hover:bg-rose-50 disabled:opacity-50" onClick={() => resendEmployeeInvite(employee.id)}><BellRing size={17} /></button>}{needsTaskReminder && <button type="button" title={`Siųsti priminimą ${employee.name}`} aria-label={`Siųsti priminimą ${employee.name}`} className="rounded-md border border-amber-300 p-1.5 text-amber-700 hover:bg-amber-50" onClick={() => remindEmployee(employee)}><CircleAlert size={17} /></button>}{hasEmployeeSignatures(employee.id) ? <button type="button" title={`Archyvuoti ${employee.name}`} aria-label={`Archyvuoti ${employee.name}`} className="rounded-md border border-slate-300 p-1.5 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700" onClick={() => archiveEmployee(employee)}><Archive size={17} /></button> : <button type="button" title={`Ištrinti ${employee.name}`} aria-label={`Ištrinti ${employee.name}`} className="rounded-md border border-rose-300 p-1.5 text-rose-700 hover:bg-rose-50" onClick={() => deleteEmployee(employee)}><Trash2 size={17} /></button>}</div>
                   </article>;
                 })}</div>
                 <div className="hidden w-full xl:block"><table className="w-full table-fixed text-left text-xs"><colgroup>
@@ -10271,6 +10335,8 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                     const medicalDateExpired = isDateExpired(medicalDate, validityCheckTime);
                     const MedicalIcon = !medicalDate ? CircleAlert : medicalDateExpired ? CircleX : CircleCheck;
                     const needsReminder = !employee.invitePending && (employee.status === 'Pakviestas' || assignedResources.some((resource) => ['todo', 'started', 'unsigned', 'expired'].includes(getTaskStatus(employee, resource).key)));
+                    const canResendInvite = !employee.invitePending && !sandboxMode && canResendEmployeeInvite(employee, employeeLoginStates[employee.id]);
+                    const needsTaskReminder = needsReminder && employee.status !== 'Pakviestas';
                     const dashboardBadge = getEmployeeDashboardBadge(employee, assignedResources);
                     return <tr className="border-b border-slate-200 last:border-0 hover:bg-slate-50/80" key={employee.id}>
                       <td className="break-words px-2 py-3 align-middle font-medium text-slate-900">{employee.name}</td>
@@ -10285,7 +10351,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                         const BadgeIcon = badge.Icon;
                         return <span title={badge.label} className={`inline-flex w-full items-center justify-center gap-1 rounded-md px-1 py-1 text-[11px] font-semibold ${badge.cls}`}><span className="truncate">{badge.label}</span><BadgeIcon size={12} className="shrink-0" /></span>;
                       })()}</td>
-                      <td className="px-1 py-2 align-middle"><div inert={employee.invitePending} className={`flex justify-center gap-0.5 ${employee.invitePending ? 'opacity-40' : ''}`}><button type="button" title={`Peržiūrėti ${employee.name}`} aria-label={`Peržiūrėti ${employee.name}`} className="rounded-md border border-slate-300 p-1 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeDetails(employee.id)}><Eye size={14} /></button><button type="button" title={`Redaguoti ${employee.name}`} aria-label={`Redaguoti ${employee.name}`} className="rounded-md border border-slate-300 p-1 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeEditor(employee)}><Pencil size={14} /></button>{needsReminder && !sandboxMode && <button type="button" disabled={employeeInviteResendingId === employee.id} title={employee.status === 'Pakviestas' ? `Persiųsti kvietimą ${employee.name}` : `Siųsti priminimą ${employee.name}`} aria-label={employee.status === 'Pakviestas' ? `Persiųsti kvietimą ${employee.name}` : `Siųsti priminimą ${employee.name}`} className="rounded-md border border-amber-300 p-1 text-amber-700 hover:bg-amber-50 disabled:opacity-50" onClick={() => remindEmployee(employee)}><BellRing size={14} /></button>}{hasEmployeeSignatures(employee.id) ? <button type="button" title={`Archyvuoti ${employee.name}`} aria-label={`Archyvuoti ${employee.name}`} className="rounded-md border border-slate-300 p-1 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700" onClick={() => archiveEmployee(employee)}><Archive size={14} /></button> : <button type="button" title={`Ištrinti ${employee.name}`} aria-label={`Ištrinti ${employee.name}`} className="rounded-md border border-rose-300 p-1 text-rose-700 hover:bg-rose-50" onClick={() => deleteEmployee(employee)}><Trash2 size={14} /></button>}</div></td>
+                      <td className="px-1 py-2 align-middle"><div inert={employee.invitePending} className={`flex justify-center gap-0.5 ${employee.invitePending ? 'opacity-40' : ''}`}><button type="button" title={`Peržiūrėti ${employee.name}`} aria-label={`Peržiūrėti ${employee.name}`} className="rounded-md border border-slate-300 p-1 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeDetails(employee.id)}><Eye size={14} /></button><button type="button" title={`Redaguoti ${employee.name}`} aria-label={`Redaguoti ${employee.name}`} className="rounded-md border border-slate-300 p-1 text-slate-600 hover:bg-slate-50" onClick={() => openEmployeeEditor(employee)}><Pencil size={14} /></button>{canResendInvite && <button type="button" disabled={employeeInviteResendingId === employee.id} title="Siųsti kvietimą dar kartą" aria-label={`Siųsti kvietimą dar kartą ${employee.name}`} className="rounded-md border border-rose-300 p-1 text-rose-700 hover:bg-rose-50 disabled:opacity-50" onClick={() => resendEmployeeInvite(employee.id)}><BellRing size={14} /></button>}{needsTaskReminder && !sandboxMode && <button type="button" title={`Siųsti priminimą ${employee.name}`} aria-label={`Siųsti priminimą ${employee.name}`} className="rounded-md border border-amber-300 p-1 text-amber-700 hover:bg-amber-50" onClick={() => remindEmployee(employee)}><CircleAlert size={14} /></button>}{hasEmployeeSignatures(employee.id) ? <button type="button" title={`Archyvuoti ${employee.name}`} aria-label={`Archyvuoti ${employee.name}`} className="rounded-md border border-slate-300 p-1 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700" onClick={() => archiveEmployee(employee)}><Archive size={14} /></button> : <button type="button" title={`Ištrinti ${employee.name}`} aria-label={`Ištrinti ${employee.name}`} className="rounded-md border border-rose-300 p-1 text-rose-700 hover:bg-rose-50" onClick={() => deleteEmployee(employee)}><Trash2 size={14} /></button>}</div></td>
                     </tr>;
                   })}</tbody></table></div>
                 {filteredOrgEmployees.length === 0 && <p className="py-6 text-center text-sm text-slate-500">Darbuotojų pagal pasirinktus filtrus nerasta.</p>}
