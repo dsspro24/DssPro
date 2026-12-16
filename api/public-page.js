@@ -15,6 +15,12 @@ const publicPages = {
     name: 'Kontaktai',
     type: 'ContactPage',
   },
+  '/roi-skaiciuokle': {
+    title: 'DSS Pro ROI skaičiuoklė | Įvertinkite galimą sutaupymą',
+    description: 'Apskaičiuokite, kiek laiko ir lėšų įmonė gali sutaupyti DSS dokumentus ir parašus tvarkydama su DSS Pro.',
+    name: 'DSS Pro ROI skaičiuoklė',
+    type: 'WebPage',
+  },
   '/vdi-testai': {
     title: VDI_TEST_CONTENT.metaTitle,
     description: VDI_TEST_CONTENT.description,

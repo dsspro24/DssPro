@@ -76,3 +76,39 @@ test('VDI test page prerenders its headings, categories, guidance, and links', a
   assert.ok(response.body.includes('"@type":"CollectionPage"'));
   assert.equal(response.headers['Content-Type'], 'text/html; charset=utf-8');
 });
+
+test('ROI page sends its title and SEO metadata in the initial HTML', async () => {
+  const originalFetch = globalThis.fetch;
+  const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"><main id="homepage-prerender"><h1>Landing page fallback</h1></main></div></body></html>';
+  globalThis.fetch = async () => ({
+    ok: true,
+    text: async () => shell,
+  });
+
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    send(body) { this.body = body; return this; },
+  };
+
+  try {
+    await handler({
+      method: 'GET',
+      url: '/api/public-page?path=%2Froi-skaiciuokle',
+      query: { path: '/roi-skaiciuokle' },
+    }, response);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<title>DSS Pro ROI skaičiuoklė \| Įvertinkite galimą sutaupymą<\/title>/);
+  assert.match(response.body, /<meta name="description" content="Apskaičiuokite, kiek laiko ir lėšų įmonė gali sutaupyti DSS dokumentus ir parašus tvarkydama su DSS Pro\.">/);
+  assert.match(response.body, /<link rel="canonical" href="https:\/\/www\.dsspro\.lt\/roi-skaiciuokle">/);
+  assert.match(response.body, /<meta property="og:title" content="DSS Pro ROI skaičiuoklė \| Įvertinkite galimą sutaupymą">/);
+  assert.match(response.body, /<meta property="og:description" content="Apskaičiuokite, kiek laiko ir lėšų įmonė gali sutaupyti DSS dokumentus ir parašus tvarkydama su DSS Pro\.">/);
+  assert.match(response.body, /<meta property="og:url" content="https:\/\/www\.dsspro\.lt\/roi-skaiciuokle">/);
+  assert.match(response.body, /<meta property="og:image" content="https:\/\/www\.dsspro\.lt\/og-image\.png">/);
+  assert.doesNotMatch(response.body, /Landing page fallback/);
+});

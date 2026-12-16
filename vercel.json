@@ -18,6 +18,6 @@
     { "source": "/vdi-testai", "destination": "/api/public-page?path=/vdi-testai" },
     { "source": "/apie-mus", "destination": "/api/public-page?path=/apie-mus" },
     { "source": "/kontaktai", "destination": "/api/public-page?path=/kontaktai" },
-    { "source": "/roi-skaiciuokle", "destination": "/" }
+    { "source": "/roi-skaiciuokle", "destination": "/api/public-page?path=/roi-skaiciuokle" }
   ]
 }
