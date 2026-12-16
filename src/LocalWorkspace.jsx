@@ -7366,6 +7366,30 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     document.getElementById('invite-employee-dialog')?.showModal();
   };
 
+  const openEmployeeImportDialog = () => {
+    if (isDssSubscriptionInactive) {
+      setNotice(inactiveDssSubscriptionNotice);
+      return;
+    }
+    if (isEmployeeAdditionBlocked) {
+      setNotice(isWorkspaceReadOnly
+        ? 'Prenumerata pasibaigė. Darbuotojų importuoti negalima duomenų peržiūros laikotarpiu.'
+        : 'Įmonės prenumerata neaktyvi. Darbuotojus bus galima importuoti, kai įmonės vadovas ją atnaujins.');
+      return;
+    }
+    if (cloudMode && currentSubscription && !currentSubscriptionPlan) {
+      setActiveTab('prenumerata');
+      setNotice('Nepavyko nustatyti aktyvaus prenumeratos plano darbuotojų limito. Atnaujinkite prenumeratos duomenis ir bandykite dar kartą.');
+      return;
+    }
+    if (cloudMode && employeePlanLimitReached) {
+      setActiveTab('prenumerata');
+      setNotice(`Pasiektas plano limitas: užimta ${currentEmployeePlanSeatCount} iš ${currentSubscriptionPlan.employee_limit} vietų. Importo lango neatidarėme. Prenumeratos lange pasirinkite didesnį planą. Laukiantys kvietimai įskaičiuojami, archyvuoti – ne.`);
+      return;
+    }
+    setEmployeeImportOpen(true);
+  };
+
   const inviteEmployee = async (event) => {
     event.preventDefault();
     if (isEmployeeAdditionBlocked) {
@@ -10283,7 +10307,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                   <label className="relative block w-full sm:max-w-xs"><span className="sr-only">Ieškoti darbuotojų</span><Search size={16} className="absolute left-3 top-3 text-slate-400" /><input type="search" className={`${inputClass} pl-9`} value={employeeSearch} onChange={(event) => { setEmployeeSearch(event.target.value); setEmployeePage(1); }} placeholder="Ieškoti..." /></label>
                   <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
                     <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700" onClick={() => { setAssignmentPresetDraft({ id: '', name: '', resourceIds: [] }); document.getElementById('assignment-presets-dialog')?.showModal(); }}><Settings2 size={16} />Ruošiniai ({currentOrg?.employeeAssignmentPresets?.length ?? 0})</button>
-                    {cloudMode && userRole === 'vadovas' && <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-600 bg-white px-3.5 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan)} title={isDssSubscriptionInactive ? inactiveDssSubscriptionNotice : isWorkspaceReadOnly ? 'Prenumerata pasibaigė: darbuotojų importuoti negalima duomenų peržiūros laikotarpiu.' : currentSubscription && !currentSubscriptionPlan ? 'Nepavyko nustatyti aktyvaus plano darbuotojų limito.' : undefined} onClick={() => setEmployeeImportOpen(true)}><Upload size={16} />Importuoti darbuotojus</button>}
+                    {cloudMode && userRole === 'vadovas' && <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-blue-600 bg-white px-3.5 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan)} title={isDssSubscriptionInactive ? inactiveDssSubscriptionNotice : isWorkspaceReadOnly ? 'Prenumerata pasibaigė: darbuotojų importuoti negalima duomenų peržiūros laikotarpiu.' : currentSubscription && !currentSubscriptionPlan ? 'Nepavyko nustatyti aktyvaus plano darbuotojų limito.' : employeePlanLimitReached ? 'Pasiektas plano darbuotojų limitas.' : undefined} onClick={openEmployeeImportDialog}><Upload size={16} />Importuoti darbuotojus</button>}
                     <button type="button" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" disabled={isEmployeeAdditionBlocked} title={isDssSubscriptionInactive ? inactiveDssSubscriptionNotice : isWorkspaceReadOnly ? 'Prenumerata pasibaigė: darbuotojų pridėti negalima duomenų peržiūros laikotarpiu.' : undefined} onClick={openEmployeeInviteDialog}><Plus size={16} />Pridėti darbuotoją</button>
                   </div>
                 </div>
@@ -10375,13 +10399,15 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                   presets={currentOrg.employeeAssignmentPresets ?? []}
                   employeeLimit={currentSubscriptionPlan?.employee_limit ?? null}
                   employeeSeatCount={currentEmployeePlanSeatCount}
-                  isBlocked={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan)}
+                  isBlocked={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan) || Boolean(employeePlanLimitReached)}
                   blockReason={currentSubscription && !currentSubscriptionPlan
                     ? 'Nepavyko nustatyti aktyvaus prenumeratos plano darbuotojų limito.'
                     : isDssSubscriptionInactive
                       ? inactiveDssSubscriptionNotice
                       : isWorkspaceReadOnly
                         ? 'Prenumerata pasibaigė: darbuotojų importuoti negalima duomenų peržiūros laikotarpiu.'
+                        : employeePlanLimitReached
+                          ? `Pasiektas plano limitas: užimta ${currentEmployeePlanSeatCount} iš ${currentSubscriptionPlan.employee_limit} vietų. Laukiantys kvietimai įskaičiuojami, archyvuoti – ne.`
                         : undefined}
                   onImportEmployee={inviteImportedEmployee}
                   onImportSessionStart={startEmployeeImportSession}
