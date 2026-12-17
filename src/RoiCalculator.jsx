@@ -115,7 +115,10 @@ export default function RoiCalculator() {
           <a href="/" className="text-xl font-black tracking-tight text-[#0c4a3b]" aria-label="DSS Pro pradžia">
             DSS<span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span>
           </a>
-          <a href="/" className="text-sm font-semibold text-slate-600 transition hover:text-emerald-800">Į DSS Pro svetainę</a>
+          <nav aria-label="Pagrindinė navigacija" className="flex items-center gap-5 text-sm font-semibold text-slate-600">
+            <a href="/kainos" className="transition hover:text-emerald-800">Kainos</a>
+            <a href="/" className="transition hover:text-emerald-800">Į DSS Pro svetainę</a>
+          </nav>
         </div>
       </header>
 
@@ -281,7 +284,7 @@ export default function RoiCalculator() {
             trukmės skirtumo. Jo piniginė vertė apskaičiuojama pagal jūsų nurodytą valandinį įkainį, o metinė plano kaina
             atimama apskaičiuojant grynąjį rezultatą ir ROI.
           </p>
-          <a href="/#kainos" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950">
+          <a href="/kainos" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950">
             Peržiūrėti DSS Pro planus <ArrowRight size={16} />
           </a>
         </section>

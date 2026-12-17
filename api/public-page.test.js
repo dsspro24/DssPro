@@ -149,7 +149,49 @@ test('construction landing page prerenders its sales content and metadata', asyn
   assert.match(response.body, /<img src="\/courses\/darbu-sauga-statybai\.webp" alt="Statybos darbuotojai su šalmais ir liemenėmis objekte, vienas pasirašo dokumentą telefone" width="1200" height="686"/);
   assert.match(response.body, /<h1[^>]*>Darbų saugos sistema statybos įmonėms<\/h1>/);
   assert.match(response.body, /href="\/\?demo=1"[^>]*>Išbandyti be registracijos/);
-  assert.match(response.body, /href="\/#kainos"[^>]*>Pasirinkti planą/);
+  assert.match(response.body, /href="\/kainos"[^>]*>Pasirinkti planą/);
   assert.match(response.body, /href="\/roi-skaiciuokle"/);
   assert.doesNotMatch(response.body, /Landing page fallback/);
+});
+
+test('pricing page prerenders prices, payment details, social image, and SEO metadata', async () => {
+  const originalFetch = globalThis.fetch;
+  const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"><main id="homepage-prerender"><h1>Landing page fallback</h1></main></div></body></html>';
+  globalThis.fetch = async () => ({
+    ok: true,
+    text: async () => shell,
+  });
+
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    send(body) { this.body = body; return this; },
+  };
+
+  try {
+    await handler({
+      method: 'GET',
+      url: '/api/public-page?path=%2Fkainos',
+      query: { path: '/kainos' },
+    }, response);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<title>Darbų saugos sistemos kaina \| DSS Pro<\/title>/);
+  assert.match(response.body, /<meta name="description" content="DSS Pro kainos mažoms įmonėms: nuo 29,99 €\/mėn\. iki 20 darbuotojų, fiksuota mėnesinė kaina be mokesčio už kiekvieną parašą\. Demo be registracijos\.">/);
+  assert.match(response.body, /<link rel="canonical" href="https:\/\/www\.dsspro\.lt\/kainos">/);
+  assert.match(response.body, /<meta property="og:image" content="https:\/\/www\.dsspro\.lt\/dss-pro-kaina\.png">/);
+  assert.match(response.body, /<meta name="twitter:image" content="https:\/\/www\.dsspro\.lt\/dss-pro-kaina\.png">/);
+  assert.match(response.body, /<h1[^>]*>Darbų saugos sistemos kaina<\/h1>/);
+  assert.match(response.body, /alt="DSS Pro kaina: iki 20 darbuotojų 29,99 €, iki 50 – 49,99 €, iki 75 – 59,99 €, iki 200 – 129,99 € per mėnesį"/);
+  for (const price of ['29,99', '49,99', '59,99', '129,99']) assert.ok(response.body.includes(price));
+  assert.match(response.body, /Moka tik įmonės vadovas, DSS specialistams ir darbuotojams sistema nemokama/);
+  assert.match(response.body, /Sąskaitą apmokėkite per 5 dienas/);
+  assert.match(response.body, /Bandomojo prenumeratos laikotarpio nėra/);
+  assert.match(response.body, /2 mėnesius duomenys pasiekiami peržiūros režimu, galima atsisiųsti PDF/);
+  assert.match(response.body, /href="\/\?demo=1"[^>]*>Išbandyti be registracijos/);
+  assert.doesNotMatch(response.body, /Landing page fallback|FAQPage/);
 });

@@ -9,7 +9,7 @@ export default function ConstructionSafetyPage() {
           DSS<span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span>
         </a>
         <nav aria-label="Statybų puslapio nuorodos" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-slate-600">
-          <a href="/#kainos" className="hover:text-emerald-800">Kainos</a>
+          <a href="/kainos" className="hover:text-emerald-800">Kainos</a>
           <a href="/roi-skaiciuokle" className="hover:text-emerald-800">ROI skaičiuoklė</a>
           <a href="/tinklarastis" className="hover:text-emerald-800">Tinklaraštis</a>
         </nav>
@@ -31,7 +31,7 @@ export default function ConstructionSafetyPage() {
               <a href="/?demo=1" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">
                 Išbandyti be registracijos <ArrowRight size={16} aria-hidden="true" />
               </a>
-              <a href="/#kainos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">
+              <a href="/kainos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">
                 Pasirinkti planą
               </a>
             </div>
@@ -89,7 +89,7 @@ export default function ConstructionSafetyPage() {
             <h2 className="mt-2 text-2xl font-black">Iki 20 darbuotojų – 29,99 €/mėn.</h2>
             <p className="mt-2 text-sm leading-6 text-emerald-50">Fiksuota plano kaina, ne mokestis už kiekvieną parašą.</p>
           </div>
-          <a href="/#kainos" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">
+          <a href="/kainos" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">
             Pasirinkti planą <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
@@ -129,7 +129,7 @@ export default function ConstructionSafetyPage() {
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600">Išbandykite demonstracinę aplinką arba pasirinkite planą savo komandai.</p>
         <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
           <a href="/?demo=1" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-emerald-800 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-900">Išbandyti be registracijos</a>
-          <a href="/#kainos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">Pasirinkti planą</a>
+          <a href="/kainos" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-bold text-slate-800 hover:border-emerald-700">Pasirinkti planą</a>
         </div>
       </section>
     </main>

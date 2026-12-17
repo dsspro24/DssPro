@@ -78,7 +78,10 @@ function TermsHeader() {
   return <header className="border-b border-slate-200 bg-white">
     <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5 sm:px-8">
       <a href="/" className="text-xl font-black tracking-tight text-[#0c4a3b]" aria-label="DSS Pro pradžia">DSS<span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span></a>
-      <a href="/" className="text-sm font-semibold text-slate-600 hover:text-emerald-800">Į DSS Pro svetainę</a>
+      <nav aria-label="Pagrindinė navigacija" className="flex items-center gap-5 text-sm font-semibold text-slate-600">
+        <a href="/kainos" className="hover:text-emerald-800">Kainos</a>
+        <a href="/" className="hover:text-emerald-800">Į DSS Pro svetainę</a>
+      </nav>
     </div>
   </header>;
 }

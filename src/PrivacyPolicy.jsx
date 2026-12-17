@@ -32,7 +32,10 @@ export default function PrivacyPolicy() {
     <header className="border-b border-slate-200">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5 sm:px-8">
         <a href="/" className="text-xl font-black text-[#0c4a3b]">DSS Pro</a>
-        <a href="/" className="text-sm font-semibold text-slate-600 hover:text-emerald-800">Į DSS Pro svetainę</a>
+        <nav aria-label="Pagrindinė navigacija" className="flex items-center gap-5 text-sm font-semibold text-slate-600">
+          <a href="/kainos" className="hover:text-emerald-800">Kainos</a>
+          <a href="/" className="hover:text-emerald-800">Į DSS Pro svetainę</a>
+        </nav>
       </div>
     </header>
     <main className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">

@@ -94,3 +94,25 @@ test('blog article SSR includes visible article data and breadcrumbs in JSON-LD'
   assert.ok(graph.some((item) => item['@type'] === 'BreadcrumbList'));
   assert.doesNotMatch(match[1], /FAQPage/);
 });
+
+test('blog articles discussing prices link to the pricing page', async () => {
+  const article = {
+    id: 'price-post-id',
+    title: 'Kiek kainuoja darbų saugos sistema?',
+    slug: 'dss-sistemos-kaina',
+    excerpt: 'Palyginame darbų saugos sistemos kainą.',
+    category: 'Darbų sauga',
+    content: 'Kaina priklauso nuo pasirinkto plano.',
+    status: 'published',
+    published_at: '2025-02-01T10:00:00.000Z',
+    updated_at: '2025-03-01T10:00:00.000Z',
+  };
+  const response = await renderBlogPage({
+    method: 'GET',
+    url: '/api/blog?slug=dss-sistemos-kaina',
+    query: { slug: 'dss-sistemos-kaina' },
+  }, article);
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /href="\/kainos"[^>]*>Peržiūrėti DSS Pro planus ir kainas/);
+});

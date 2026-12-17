@@ -139,7 +139,7 @@ export default function VdiTests() {
           <nav aria-label="Pagrindinė navigacija" className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
             <a className="hover:text-emerald-800" href="/#kaip-veikia">Kaip veikia</a>
             <a className="hover:text-emerald-800" href="/#galimybes">Galimybės</a>
-            <a className="hover:text-emerald-800" href="/#kainos">Kainos</a>
+            <a className="hover:text-emerald-800" href="/kainos">Kainos</a>
             <a className="font-semibold text-emerald-900" href="/vdi-testai" aria-current="page">VDI testai</a>
           </nav>
           <a href="/" className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-700 hover:text-emerald-800">DSS Pro</a>
@@ -231,7 +231,7 @@ export default function VdiTests() {
             <div className="mt-7 rounded-xl border border-emerald-100 bg-emerald-50/60 p-5">
               <h3 className="font-bold text-slate-950">Norite sutvarkyti įmonės DSS dokumentus ir parašus?</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">DssPro padeda tvarkyti darbuotojų saugos procesus, instruktažus ir pasirašytus žurnalus vienoje vietoje.</p>
-              <a href="/#kainos" className="mt-4 inline-flex rounded-lg bg-[#0c4a3b] px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900">Susipažinti su DssPro</a>
+              <a href="/kainos" className="mt-4 inline-flex rounded-lg bg-[#0c4a3b] px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-900">Susipažinti su DssPro</a>
             </div>
             <h3 className="mt-8 mb-4 text-lg font-bold text-slate-950">Atsakymų peržiūra</h3>
             <div className="space-y-3">

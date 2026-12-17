@@ -132,6 +132,10 @@ function ArticleContent({ content }) {
   </div>;
 }
 
+function articleMentionsPrice(article) {
+  return /kain|kainuoja|kainavo|kainuot/i.test(`${article.title} ${article.excerpt} ${article.content}`);
+}
+
 function formatDate(value) {
   if (!value) return '';
   const date = new Date(value);
@@ -140,9 +144,12 @@ function formatDate(value) {
 
 function BlogHeader() {
   return <header className="border-b border-slate-200 bg-white">
-    <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+    <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
       <a href="/" className="text-xl font-black tracking-tight text-[#0c4a3b]" aria-label="DSS Pro pradžia">DSS<span className="ml-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-sm font-bold text-emerald-800">Pro</span></a>
-      <a href="/" className="text-sm font-semibold text-slate-600 hover:text-emerald-800">Į DSS Pro svetainę</a>
+      <nav aria-label="Pagrindinė navigacija" className="flex items-center gap-5 text-sm font-semibold text-slate-600">
+        <a href="/kainos" className="hover:text-emerald-800">Kainos</a>
+        <a href="/" className="hover:text-emerald-800">Į DSS Pro svetainę</a>
+      </nav>
     </div>
   </header>;
 }
@@ -311,12 +318,14 @@ export default function BlogPage({ slug = '', initialData = null }) {
         <p className="mt-5 border-l-4 border-emerald-600 pl-4 text-xl leading-8 text-slate-600">{article.excerpt}</p>
         <div className="mt-10"><ArticleContent content={article.content} /></div>
         <div className="mt-12 border-t border-slate-200 pt-6">
+          {articleMentionsPrice(article) && <a href="/kainos" className="mb-4 inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Peržiūrėti DSS Pro planus ir kainas <ArrowRight size={16} /></a>}
           <a href="/" className="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Sužinoti apie DSS Pro <ArrowRight size={16} /></a>
         </div>
       </article>}
     </main>
     <footer className="border-t border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-500">
       <nav aria-label="Poraštės nuorodos" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+        <a href="/kainos" className="font-semibold text-emerald-800 hover:text-emerald-950">Kainos</a>
         <a href="/apie-mus" className="font-semibold text-emerald-800 hover:text-emerald-950">Apie mus</a>
         <a href="/kontaktai" className="font-semibold text-emerald-800 hover:text-emerald-950">Kontaktai</a>
         <a href={BLOG_PATH} className="font-semibold text-emerald-800 hover:text-emerald-950">Tinklaraštis</a>

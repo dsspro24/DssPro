@@ -37,6 +37,7 @@ const AboutPage = lazy(() => import('./AboutPage.jsx'));
 const ContactPage = lazy(() => import('./ContactPage.jsx'));
 const RoiCalculator = lazy(() => import('./RoiCalculator.jsx'));
 const ConstructionSafetyPage = lazy(() => import('./ConstructionSafetyPage.jsx'));
+const PricingPage = lazy(() => import('./PricingPage.jsx'));
 
 export default function App() {
   useEffect(() => {
@@ -45,8 +46,11 @@ export default function App() {
 
   const isRoiCalculatorRoute = /^\/roi-skaiciuokle\/?$/.test(window.location.pathname);
   const isConstructionSafetyRoute = /^\/darbu-sauga-statybai\/?$/.test(window.location.pathname);
+  const isPricingRoute = /^\/kainos\/?$/.test(window.location.pathname);
   let page;
-  if (isConstructionSafetyRoute) {
+  if (isPricingRoute) {
+    page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliami kainų planai…</p></main>}><PricingPage /></Suspense>;
+  } else if (isConstructionSafetyRoute) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamas statybos įmonių puslapis…</p></main>}><ConstructionSafetyPage /></Suspense>;
   } else if (isRoiCalculatorRoute) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliama ROI skaičiuoklė…</p></main>}><RoiCalculator /></Suspense>;
