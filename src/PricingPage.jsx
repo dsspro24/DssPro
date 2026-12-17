@@ -38,13 +38,13 @@ export default function PricingPage() {
     </header>
     <main>
       <section className="bg-[#f2f8f5]">
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-700">Aiškūs planai mažoms įmonėms</p>
             <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl">Darbų saugos sistemos kaina</h1>
             <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">Fiksuota mėnesio kaina pagal darbuotojų skaičių – be mokesčio už kiekvieną parašą. Moka tik įmonės vadovas, DSS specialistams ir darbuotojams sistema nemokama.</p>
           </div>
-          <img src="/dss-pro-kaina.png" alt="DSS Pro kaina: iki 20 darbuotojų 29,99 €, iki 50 – 49,99 €, iki 75 – 59,99 €, iki 200 – 129,99 € per mėnesį" width="1229" height="768" fetchPriority="high" className="mx-auto mt-8 h-auto w-full max-w-5xl rounded-2xl shadow-sm" />
+          <img src="/dss-pro-kaina.png" alt="DSS Pro kaina: iki 20 darbuotojų 29,99 €, iki 50 – 49,99 €, iki 75 – 59,99 €, iki 200 – 129,99 € per mėnesį" width="1229" height="768" fetchPriority="high" className="mx-auto mt-8 h-auto w-full max-w-[1229px] rounded-2xl shadow-sm" />
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
