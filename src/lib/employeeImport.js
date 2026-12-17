@@ -263,6 +263,13 @@ export function getEmployeePresetNameForResourcePreset(presetId) {
   }[presetId] ?? 'Darbuotojas';
 }
 
+export function getDefaultEmployeeImportPresetId(resourcePresetId, presets = []) {
+  const usablePresets = presets.filter((preset) => Array.isArray(preset.resourceIds) && preset.resourceIds.length > 0);
+  return usablePresets.find((preset) => preset.industryPresetId === resourcePresetId)?.id
+    ?? usablePresets.find((preset) => preset.name === getEmployeePresetNameForResourcePreset(resourcePresetId))?.id
+    ?? '';
+}
+
 export function getEmployeeImportErrorMessage(error) {
   const message = String(error?.message ?? error ?? '').toLocaleLowerCase('lt');
   if (/already listed|already.*organization|email.*already/.test(message)) return 'Dublikatas: šis el. paštas jau yra įmonėje.';

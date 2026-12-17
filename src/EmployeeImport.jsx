@@ -52,6 +52,7 @@ export default function EmployeeImport({
   employees,
   archivedEmployees,
   presets,
+  defaultPresetId = '',
   employeeLimit,
   employeeSeatCount,
   isBlocked,
@@ -67,7 +68,7 @@ export default function EmployeeImport({
   const [headers, setHeaders] = useState([]);
   const [rows, setRows] = useState([]);
   const [mapping, setMapping] = useState({});
-  const [presetChoice, setPresetChoice] = useState('from-file');
+  const [presetChoice, setPresetChoice] = useState(defaultPresetId || 'from-file');
   const [outcomes, setOutcomes] = useState([]);
   const [importedEmployees, setImportedEmployees] = useState([]);
   const [processedCount, setProcessedCount] = useState(0);
@@ -112,7 +113,7 @@ export default function EmployeeImport({
     setHeaders([]);
     setRows([]);
     setMapping({});
-    setPresetChoice('from-file');
+    setPresetChoice(defaultPresetId || 'from-file');
     setOutcomes([]);
     setProcessedCount(0);
   };
@@ -218,6 +219,17 @@ export default function EmployeeImport({
   const readyCount = preview.filter((row) => row.errors.length === 0).length;
   const invalidCount = preview.length - readyCount;
   const sampleRows = rows.slice(0, 4);
+  const selectedPreset = presets.find((preset) => preset.id === presetChoice);
+  const recommendedPreset = presets.find((preset) => preset.id === defaultPresetId);
+  const otherPresets = presets.filter((preset) => preset.id !== defaultPresetId);
+  const documentCountLabel = (count) => {
+    const lastTwoDigits = count % 100;
+    const lastDigit = count % 10;
+    if (lastTwoDigits >= 11 && lastTwoDigits <= 19) return `${count} dokumentų`;
+    if (lastDigit === 1) return `${count} dokumentas`;
+    if (lastDigit >= 2 && lastDigit <= 9) return `${count} dokumentai`;
+    return `${count} dokumentų`;
+  };
 
   return <dialog
     ref={dialogRef}
@@ -287,12 +299,19 @@ export default function EmployeeImport({
         </div>
         <label className="block max-w-xl text-sm font-medium">Dokumentų ruošinys
           <select className={inputClass} value={presetChoice} onChange={(event) => setPresetChoice(event.target.value)}>
-            <option value="from-file">Naudoti ruošinį iš failo stulpelio</option>
-            <option value="none">Neskirti dokumentų</option>
-            {presets.map((preset) => <option key={preset.id} value={preset.id}>Visiems naudoti „{preset.name}“</option>)}
+            {recommendedPreset && <option value={recommendedPreset.id}>Pagal įmonės kryptį: {recommendedPreset.name} · {documentCountLabel(recommendedPreset.resourceIds?.length ?? 0)}</option>}
+            {otherPresets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name} · {documentCountLabel(preset.resourceIds?.length ?? 0)}</option>)}
+            <option value="from-file">Naudoti ruošinį iš Excel failo stulpelio</option>
+            <option value="none">Nepriskirti dokumentų</option>
           </select>
-          <span className="mt-1 block text-xs font-normal text-slate-500">Jei ruošinys nenurodytas, darbuotojas bus sukurtas be dokumentų.</span>
         </label>
+        <div aria-live="polite" className="max-w-xl rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
+          {selectedPreset
+            ? <><p className="font-semibold">Visiems darbuotojams bus priskirti šio ruošinio dokumentai</p><p className="mt-1">{selectedPreset.name} · {documentCountLabel(selectedPreset.resourceIds?.length ?? 0)}</p></>
+            : presetChoice === 'from-file'
+              ? <><p className="font-semibold">Ruošinys parenkamas iš Excel failo stulpelio.</p><p className="mt-1">Peržiūrėkite kiekvienam darbuotojui priskiriamą ruošinį ir dokumentų skaičių žemiau.</p></>
+              : <p className="font-semibold">Dokumentai darbuotojams nebus priskirti.</p>}
+        </div>
         {isBlocked && <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{blockReason || 'Darbuotojų importas šiuo metu negalimas.'}</p>}
         <div className="max-h-72 overflow-auto rounded-lg border border-slate-200">
           <table className="min-w-full text-left text-xs">
@@ -301,7 +320,7 @@ export default function EmployeeImport({
               <td className="px-3 py-2">{row.rowNumber}</td>
               <td className="px-3 py-2">{row.employee.name || '—'}</td>
               <td className="px-3 py-2">{row.employee.email || '—'}</td>
-              <td className="px-3 py-2">{row.presetName || '—'}</td>
+              <td className="px-3 py-2">{row.presetName ? `${row.presetName} · ${documentCountLabel(row.resourceIds.length)}` : '—'}</td>
               <td className="min-w-60 px-3 py-2">{row.errors.length ? <span className="text-rose-700">{row.errors.join(' ')}</span> : <span className="text-emerald-800">Paruošta importuoti</span>}</td>
             </tr>)}</tbody>
           </table>

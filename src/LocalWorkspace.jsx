@@ -16,7 +16,10 @@ import {
   normalizeOrganizationResourcePresets,
 } from './lib/organizationResourcePresets.js';
 import { canResendEmployeeInvite } from './lib/employeeInvitationStatus.js';
-import { getEmployeePresetNameForResourcePreset } from './lib/employeeImport.js';
+import {
+  getDefaultEmployeeImportPresetId,
+  getEmployeePresetNameForResourcePreset,
+} from './lib/employeeImport.js';
 const defaultFamiliarizationTopics = [
   'Psichologinio smurto, diskriminacijos ir priekabiavimo prevencijos politika;',
   'Darbuotojų saugos ir sveikatos politika;',
@@ -1492,6 +1495,7 @@ function createInitialCloudWorkspace(organization, managerName = '', defaultReso
       id: `assignment-preset-${crypto.randomUUID()}`,
       name: getEmployeePresetNameForResourcePreset(resourcePresetId),
       resourceIds: defaultEmployeePresetResourceIds,
+      industryPresetId: resourcePresetId,
     }
     : null;
   const cloudOrganization = {
@@ -4496,6 +4500,7 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
         id: `assignment-preset-${crypto.randomUUID()}`,
         name: getEmployeePresetNameForResourcePreset(preset.id),
         resourceIds: employeePresetResourceIds,
+        industryPresetId: preset.id,
       }
       : null;
     updateOrg(currentOrg.id, (org) => ({
@@ -7387,6 +7392,43 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
       setNotice(`Pasiektas plano limitas: užimta ${currentEmployeePlanSeatCount} iš ${currentSubscriptionPlan.employee_limit} vietų. Importo lango neatidarėme. Prenumeratos lange pasirinkite didesnį planą. Laukiantys kvietimai įskaičiuojami, archyvuoti – ne.`);
       return;
     }
+    const resourcePresetId = currentOrg.resourcePresetId ?? 'basic';
+    const employeePresets = currentOrg.employeeAssignmentPresets ?? [];
+    if (!getDefaultEmployeeImportPresetId(resourcePresetId, employeePresets)) {
+      const resourcePreset = activeOrganizationResourcePresets.find((preset) => preset.id === resourcePresetId)
+        ?? activeOrganizationResourcePresets.find((preset) => preset.id === 'basic');
+      if (resourcePreset) {
+        const globallyDefaultIds = data.resources
+          .filter((resource) => resource.defaultForOrganizations === true && !resource.organizationId)
+          .map((resource) => resource.id);
+        const requestedResourceIds = getOrganizationPresetResourceIds(
+          resourcePreset.id,
+          activeOrganizationResourcePresets,
+          globallyDefaultIds,
+        );
+        const availableResourceIds = requestedResourceIds.filter((resourceId) => data.resources.some((resource) => (
+          resource.id === resourceId && !resource.organizationId
+        )));
+        const employeePresetResourceIds = availableResourceIds.filter((resourceId) => isEmployeeAssignableResource(
+          data.resources.find((resource) => resource.id === resourceId),
+        ));
+        if (employeePresetResourceIds.length) {
+          const defaultEmployeePreset = {
+            id: `assignment-preset-${crypto.randomUUID()}`,
+            name: getEmployeePresetNameForResourcePreset(resourcePreset.id),
+            resourceIds: employeePresetResourceIds,
+            industryPresetId: resourcePreset.id,
+          };
+          updateOrg(currentOrg.id, (organization) => ({
+            ...organization,
+            resourcePresetId: organization.resourcePresetId ?? resourcePreset.id,
+            resources: [...new Set([...(organization.resources ?? []), ...availableResourceIds])],
+            employeeAssignmentPresetInitialized: true,
+            employeeAssignmentPresets: [...(organization.employeeAssignmentPresets ?? []), defaultEmployeePreset],
+          }));
+        }
+      }
+    }
     setEmployeeImportOpen(true);
   };
 
@@ -7706,7 +7748,13 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
     const availableResourceIds = new Set(currentOrg.resources);
     const resourceIds = [...new Set(assignmentPresetDraft.resourceIds)].filter((id) => availableResourceIds.has(id));
     if (!resourceIds.length) return;
-    const preset = { id: assignmentPresetDraft.id || `assignment-preset-${Date.now()}`, name: assignmentPresetDraft.name.trim(), resourceIds };
+    const existingPreset = currentOrg.employeeAssignmentPresets?.find((item) => item.id === assignmentPresetDraft.id);
+    const preset = {
+      ...existingPreset,
+      id: assignmentPresetDraft.id || `assignment-preset-${Date.now()}`,
+      name: assignmentPresetDraft.name.trim(),
+      resourceIds,
+    };
     updateOrg(currentOrg.id, (org) => ({
       ...org,
       employeeAssignmentPresets: [...(org.employeeAssignmentPresets ?? []).filter((item) => item.id !== preset.id), preset],
@@ -10397,6 +10445,10 @@ export default function LocalWorkspace({ userRole, onRoleChange, onExit, initial
                   employees={orgEmployees}
                   archivedEmployees={archivedOrgEmployees}
                   presets={currentOrg.employeeAssignmentPresets ?? []}
+                  defaultPresetId={getDefaultEmployeeImportPresetId(
+                    currentOrg.resourcePresetId ?? 'basic',
+                    currentOrg.employeeAssignmentPresets ?? [],
+                  )}
                   employeeLimit={currentSubscriptionPlan?.employee_limit ?? null}
                   employeeSeatCount={currentEmployeePlanSeatCount}
                   isBlocked={isEmployeeAdditionBlocked || Boolean(currentSubscription && !currentSubscriptionPlan) || Boolean(employeePlanLimitReached)}

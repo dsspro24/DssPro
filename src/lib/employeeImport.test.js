@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   buildEmployeeImportPreview,
+  getDefaultEmployeeImportPresetId,
   getEmployeePresetNameForResourcePreset,
   normalizeEmployeeImportDate,
   parseEmployeeCsv,
@@ -83,4 +84,36 @@ test('date parsing accepts Lithuanian and ISO dates and rejects invalid calendar
 test('industry directions map to the expected employee template names', () => {
   assert.equal(getEmployeePresetNameForResourcePreset('construction'), 'Statybininkas');
   assert.equal(getEmployeePresetNameForResourcePreset('office'), 'Biuro darbuotojas');
+});
+
+test('default employee import preset follows the company direction before other saved presets', () => {
+  const presets = [
+    { id: 'my-preset', name: 'Mano ruošinys', resourceIds: ['doc-1'] },
+    { id: 'office-preset', name: 'Biuro darbuotojas', industryPresetId: 'office', resourceIds: ['doc-2'] },
+    { id: 'construction-preset', name: 'Statybininkas', industryPresetId: 'construction', resourceIds: ['doc-3'] },
+  ];
+
+  assert.equal(getDefaultEmployeeImportPresetId('construction', presets), 'construction-preset');
+  assert.equal(getDefaultEmployeeImportPresetId('office', presets), 'office-preset');
+  assert.equal(getDefaultEmployeeImportPresetId('trade-logistics', [{ id: 'old-default', name: 'Sandėlio darbuotojas', resourceIds: ['doc-4'] }]), 'old-default');
+  assert.equal(getDefaultEmployeeImportPresetId('manufacturing', presets), '');
+});
+
+test('selected import preset is applied to every employee instead of the file column', () => {
+  const preview = buildEmployeeImportPreview({
+    rows: [
+      ['Jonas', 'Jonaitis', 'jonas@example.invalid', 'A-1', 'Kitas'],
+      ['Ieva', 'Ievaitė', 'ieva@example.invalid', 'A-2', 'Nerastas'],
+    ],
+    mapping: { firstName: '0', lastName: '1', email: '2', contractNumber: '3', preset: '4' },
+    presets: [
+      { id: 'industry-default', name: 'Statybininkas', resourceIds: ['doc-1', 'doc-2'] },
+      { id: 'other', name: 'Kitas', resourceIds: ['doc-3'] },
+    ],
+    presetChoice: 'industry-default',
+  });
+
+  assert.deepEqual(preview.map((row) => row.presetName), ['Statybininkas', 'Statybininkas']);
+  assert.deepEqual(preview.map((row) => row.resourceIds), [['doc-1', 'doc-2'], ['doc-1', 'doc-2']]);
+  assert.deepEqual(preview.map((row) => row.errors), [[], []]);
 });
