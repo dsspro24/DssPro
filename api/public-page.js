@@ -350,7 +350,7 @@ function renderEmployeeTrainingContent() {
           <details class="group py-5"><summary class="cursor-pointer font-semibold text-slate-900">Kas, jei darbuotojas nepasirašo?</summary><p class="mt-3 text-base leading-8 text-slate-700">Vadovas mato tai būsenų sąraše ir gali išsiųsti priminimą vienu paspaudimu.</p></details>
         </div>
         <p class="mt-10 text-base leading-8 text-slate-700">Pabandykite patys — demo veikia be registracijos, matysite vadovo ir darbuotojo vaizdą.</p>
-        <p class="mt-5 text-sm leading-6 text-slate-500">Parengė Mindaugas, išlaikęs VDI egzaminą darbdaviui atstovaujančiam asmeniui.</p>
+        <p class="mt-5 text-sm leading-6 text-slate-500">Parengė Mindaugas.</p>
       </article>
       <section class="bg-slate-50 px-5 py-12 text-center sm:px-8 sm:py-16">
         <p class="text-sm font-bold text-emerald-800">Dirbate statybų ar remonto įmonėje?</p>
@@ -365,7 +365,6 @@ function renderEmployeeTrainingContent() {
       <nav aria-label="Poraštės nuorodos" class="flex flex-wrap justify-center gap-x-5 gap-y-2">
         <a href="/" class="font-semibold text-emerald-800">DSS Pro pradžia</a>
         <a href="/kainos" class="font-semibold text-emerald-800">Kainos</a>
-        <a href="/darbuotoju-instruktavimas" class="font-semibold text-emerald-800">Darbuotojų instruktavimas</a>
         <a href="/tinklarastis" class="font-semibold text-emerald-800">Tinklaraštis</a>
       </nav>
     </footer>

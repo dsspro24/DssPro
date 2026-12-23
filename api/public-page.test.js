@@ -146,7 +146,7 @@ test('employee training page prerenders its full server content and metadata', a
   assert.match(response.body, /href="\/kainos"[^>]*>Peržiūrėkite visas kainas/);
   assert.match(response.body, /href="\/tinklarastis\/elektroniniai-dss-zurnalai-pin-parasai-vdi-patikrinimas"/);
   assert.match(response.body, /href="\/tinklarastis\/kaip-perkelti-darbuotojus-i-elektronine-dss-sistema"/);
-  assert.match(response.body, /Parengė Mindaugas, išlaikęs VDI egzaminą darbdaviui atstovaujančiam asmeniui\./);
+  assert.match(response.body, /Parengė Mindaugas\./);
   assert.match(response.body, /href="\/\?demo=1"[^>]*>Išbandyti demo be registracijos/);
   assert.doesNotMatch(response.body, /Landing page fallback|FAQPage/);
 });

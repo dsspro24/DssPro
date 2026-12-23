@@ -47,7 +47,7 @@ export default function EmployeeTrainingPage() {
           <details className="group py-5"><summary className="cursor-pointer font-semibold text-slate-900">Kas, jei darbuotojas nepasirašo?</summary><p className="mt-3 text-base leading-8 text-slate-700">Vadovas mato tai būsenų sąraše ir gali išsiųsti priminimą vienu paspaudimu.</p></details>
         </div>
         <p className="mt-10 text-base leading-8 text-slate-700">Pabandykite patys — demo veikia be registracijos, matysite vadovo ir darbuotojo vaizdą.</p>
-        <p className="mt-5 text-sm leading-6 text-slate-500">Parengė Mindaugas, išlaikęs VDI egzaminą darbdaviui atstovaujančiam asmeniui.</p>
+        <p className="mt-5 text-sm leading-6 text-slate-500">Parengė Mindaugas.</p>
       </article>
       <section className="bg-slate-50 px-5 py-12 text-center sm:px-8 sm:py-16">
         <p className="text-sm font-bold text-emerald-800">Dirbate statybų ar remonto įmonėje?</p>
@@ -62,7 +62,6 @@ export default function EmployeeTrainingPage() {
       <nav aria-label="Poraštės nuorodos" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
         <a href="/" className="font-semibold text-emerald-800">DSS Pro pradžia</a>
         <a href="/kainos" className="font-semibold text-emerald-800">Kainos</a>
-        <a href="/darbuotoju-instruktavimas" className="font-semibold text-emerald-800">Darbuotojų instruktavimas</a>
         <a href="/tinklarastis" className="font-semibold text-emerald-800">Tinklaraštis</a>
       </nav>
     </footer>

@@ -35,7 +35,7 @@ Lūžio taškas paprastas: jei per mėnesį surenkate daugiau nei maždaug 60 pa
 
 Pabandykite patys: DSS Pro [demo veikia be registracijos](/?demo=1), matysite vadovo ir darbuotojo vaizdą. Kainas rasite [kainų puslapyje](/kainos).
 
-Parengė Mindaugas, išlaikęs VDI egzaminą darbdaviui atstovaujančiam asmeniui.$$,
+Parengė Mindaugas.$$,
   'Kiek kainuoja darbų saugos sistema mažai įmonei? | DSS Pro',
   'Darbų saugos sistemos kaina mažai įmonei: popieriniai žurnalai, išorinis DSS specialistas ar elektroninė sistema. Skaičiai ir palyginimas iki 20 darbuotojų.',
   'published'
