@@ -110,10 +110,11 @@ function parseArticleBlocks(content) {
 }
 
 function renderInline(text) {
-  return text.split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*)/g).map((part, index) => {
-    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+  return text.split(/(\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/[^\s)]*)\)|\*\*[^*]+\*\*)/g).map((part, index) => {
+    const linkMatch = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/[^\s)]*))\)$/);
     if (linkMatch) {
-      return <a key={index} href={linkMatch[2]} target="_blank" rel="noreferrer" className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950">{linkMatch[1]}</a>;
+      const isExternal = /^https?:\/\//.test(linkMatch[2]);
+      return <a key={index} href={linkMatch[2]} {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950">{linkMatch[1]}</a>;
     }
     if (part.startsWith('**') && part.endsWith('**')) {
       return <strong key={index}>{part.slice(2, -2)}</strong>;
@@ -134,6 +135,10 @@ function ArticleContent({ content }) {
 
 function articleMentionsPrice(article) {
   return /kain|kainuoja|kainavo|kainuot/i.test(`${article.title} ${article.excerpt} ${article.content}`);
+}
+
+function articleLinksToPricing(article) {
+  return /\[[^\]]+\]\(\/kainos(?:[?#][^) ]*)?\)/.test(article.content);
 }
 
 function formatDate(value) {
@@ -318,7 +323,7 @@ export default function BlogPage({ slug = '', initialData = null }) {
         <p className="mt-5 border-l-4 border-emerald-600 pl-4 text-xl leading-8 text-slate-600">{article.excerpt}</p>
         <div className="mt-10"><ArticleContent content={article.content} /></div>
         <div className="mt-12 border-t border-slate-200 pt-6">
-          {articleMentionsPrice(article) && <a href="/kainos" className="mb-4 inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Peržiūrėti DSS Pro planus ir kainas <ArrowRight size={16} /></a>}
+          {articleMentionsPrice(article) && !articleLinksToPricing(article) && <a href="/kainos" className="mb-4 inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Peržiūrėti DSS Pro planus ir kainas <ArrowRight size={16} /></a>}
           <a href="/" className="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Sužinoti apie DSS Pro <ArrowRight size={16} /></a>
         </div>
       </article>}
