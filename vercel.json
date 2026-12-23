@@ -9,7 +9,8 @@
     { "source": "/kontaktai/", "destination": "/kontaktai", "permanent": true },
     { "source": "/darbu-sauga-statybai/", "destination": "/darbu-sauga-statybai", "permanent": true },
     { "source": "/roi-skaiciuokle/", "destination": "/roi-skaiciuokle", "permanent": true },
-    { "source": "/kainos/", "destination": "/kainos", "permanent": true }
+    { "source": "/kainos/", "destination": "/kainos", "permanent": true },
+    { "source": "/darbuotoju-instruktavimas/", "destination": "/darbuotoju-instruktavimas", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
@@ -22,6 +23,7 @@
     { "source": "/kontaktai", "destination": "/api/public-page?path=/kontaktai" },
     { "source": "/darbu-sauga-statybai", "destination": "/api/public-page?path=/darbu-sauga-statybai" },
     { "source": "/roi-skaiciuokle", "destination": "/api/public-page?path=/roi-skaiciuokle" },
-    { "source": "/kainos", "destination": "/api/public-page?path=/kainos" }
+    { "source": "/kainos", "destination": "/api/public-page?path=/kainos" },
+    { "source": "/darbuotoju-instruktavimas", "destination": "/api/public-page?path=/darbuotoju-instruktavimas" }
   ]
 }

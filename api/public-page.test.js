@@ -113,6 +113,44 @@ test('ROI page sends its title and SEO metadata in the initial HTML', async () =
   assert.doesNotMatch(response.body, /Landing page fallback/);
 });
 
+test('employee training page prerenders its full server content and metadata', async () => {
+  const originalFetch = globalThis.fetch;
+  const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"><main id="homepage-prerender"><h1>Landing page fallback</h1></main></div></body></html>';
+  globalThis.fetch = async () => ({
+    ok: true,
+    text: async () => shell,
+  });
+
+  const response = {
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    send(body) { this.body = body; return this; },
+  };
+
+  try {
+    await handler({
+      method: 'GET',
+      url: '/api/public-page?path=%2Fdarbuotoju-instruktavimas',
+      query: { path: '/darbuotoju-instruktavimas' },
+    }, response);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /<title>Darbuotojų instruktavimas internetu \| DSS Pro<\/title>/);
+  assert.match(response.body, /<meta name="description" content="Darbuotojų instruktavimas internetu: dokumentai priskiriami automatiškai, darbuotojas patvirtina telefone PIN kodu, vadovas mato, kas pasirašė\. Demo be registracijos\.">/);
+  assert.match(response.body, /<link rel="canonical" href="https:\/\/www\.dsspro\.lt\/darbuotoju-instruktavimas">/);
+  assert.match(response.body, /<h1[^>]*>Darbuotojų instruktavimas internetu<\/h1>/);
+  assert.match(response.body, /href="\/kainos"[^>]*>Peržiūrėkite visas kainas/);
+  assert.match(response.body, /href="\/tinklarastis\/elektroniniai-dss-zurnalai-pin-parasai-vdi-patikrinimas"/);
+  assert.match(response.body, /href="\/tinklarastis\/kaip-perkelti-darbuotojus-i-elektronine-dss-sistema"/);
+  assert.match(response.body, /Parengė Mindaugas, išlaikęs VDI egzaminą darbdaviui atstovaujančiam asmeniui\./);
+  assert.match(response.body, /href="\/\?demo=1"[^>]*>Išbandyti demo be registracijos/);
+  assert.doesNotMatch(response.body, /Landing page fallback|FAQPage/);
+});
+
 test('construction landing page prerenders its sales content and metadata', async () => {
   const originalFetch = globalThis.fetch;
   const shell = '<html><head><title>Home</title><script id="seo-structured-data" type="application/ld+json">{"@type":"FAQPage"}</script></head><body><div id="root"><main id="homepage-prerender"><h1>Landing page fallback</h1></main></div></body></html>';

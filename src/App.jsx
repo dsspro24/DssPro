@@ -38,6 +38,7 @@ const ContactPage = lazy(() => import('./ContactPage.jsx'));
 const RoiCalculator = lazy(() => import('./RoiCalculator.jsx'));
 const ConstructionSafetyPage = lazy(() => import('./ConstructionSafetyPage.jsx'));
 const PricingPage = lazy(() => import('./PricingPage.jsx'));
+const EmployeeTrainingPage = lazy(() => import('./EmployeeTrainingPage.jsx'));
 
 export default function App() {
   useEffect(() => {
@@ -46,9 +47,12 @@ export default function App() {
 
   const isRoiCalculatorRoute = /^\/roi-skaiciuokle\/?$/.test(window.location.pathname);
   const isConstructionSafetyRoute = /^\/darbu-sauga-statybai\/?$/.test(window.location.pathname);
+  const isEmployeeTrainingRoute = /^\/darbuotoju-instruktavimas\/?$/.test(window.location.pathname);
   const isPricingRoute = /^\/kainos\/?$/.test(window.location.pathname);
   let page;
-  if (isPricingRoute) {
+  if (isEmployeeTrainingRoute) {
+    page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamas darbuotojų instruktavimo puslapis…</p></main>}><EmployeeTrainingPage /></Suspense>;
+  } else if (isPricingRoute) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliami kainų planai…</p></main>}><PricingPage /></Suspense>;
   } else if (isConstructionSafetyRoute) {
     page = <Suspense fallback={<main className="grid min-h-screen place-items-center px-4"><p className="text-sm text-slate-600">Įkeliamas statybos įmonių puslapis…</p></main>}><ConstructionSafetyPage /></Suspense>;
@@ -614,6 +618,7 @@ function DemoApp({ cloudMode = false }) {
               </div>
               <p className="mt-6 text-sm leading-6 text-slate-600">
                 Dirbate statybų ar remonto įmonėje? <a href="/darbu-sauga-statybai" className="font-semibold text-emerald-800 underline hover:text-emerald-950">Darbų saugos sistema statybos įmonėms</a>.
+                {' '}Taip pat sužinokite apie <a href="/darbuotoju-instruktavimas" className="font-semibold text-emerald-800 underline hover:text-emerald-950">darbuotojų instruktavimą internetu</a>.
               </p>
               <div className="mt-6 grid gap-5 rounded-2xl bg-[#0c4a3b] p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
                 <div>
@@ -773,6 +778,7 @@ function DemoApp({ cloudMode = false }) {
 
         <footer className="border-t border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-500">
           <nav aria-label="Poraštės nuorodos" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            <a href="/darbuotoju-instruktavimas" className="font-semibold text-emerald-800 hover:text-emerald-950">Darbuotojų instruktavimas</a>
             <a href="/apie-mus" className="font-semibold text-emerald-800 hover:text-emerald-950">Apie mus</a>
             <a href="/kontaktai" className="font-semibold text-emerald-800 hover:text-emerald-950">Kontaktai</a>
             <a href="/tinklarastis" className="font-semibold text-emerald-800 hover:text-emerald-950">Tinklaraštis</a>

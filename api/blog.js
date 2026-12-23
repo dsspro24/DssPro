@@ -49,11 +49,12 @@ function parseArticleBlocks(content) {
 }
 
 function renderInline(text) {
-  const parts = String(text).split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*)/g);
+  const parts = String(text).split(/(\[[^\]]+\]\((?:https?:\/\/[^\s)]+|\/[^\s)]*)\)|\*\*[^*]+\*\*)/g);
   return parts.map((part) => {
-    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    const link = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/[^\s)]*))\)$/);
     if (link) {
-      return `<a href="${escapeHtml(link[2])}" target="_blank" rel="noopener noreferrer">${escapeHtml(link[1])}</a>`;
+      const isExternal = /^https?:\/\//.test(link[2]);
+      return `<a href="${escapeHtml(link[2])}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(link[1])}</a>`;
     }
     if (part.startsWith('**') && part.endsWith('**')) return `<strong>${escapeHtml(part.slice(2, -2))}</strong>`;
     return escapeHtml(part);

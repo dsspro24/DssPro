@@ -42,6 +42,7 @@ test('sitemap includes the ROI calculator page', async () => {
     assert.match(response.body, /<loc>https:\/\/www\.dsspro\.lt\/kainos<\/loc>/);
     assert.match(response.body, /<loc>https:\/\/www\.dsspro\.lt\/roi-skaiciuokle<\/loc>/);
     assert.match(response.body, /<loc>https:\/\/www\.dsspro\.lt\/darbu-sauga-statybai<\/loc>/);
+    assert.match(response.body, /<loc>https:\/\/www\.dsspro\.lt\/darbuotoju-instruktavimas<\/loc>/);
   } finally {
     globalThis.fetch = originalFetch;
     if (originalSupabaseUrl === undefined) delete env.SUPABASE_URL;

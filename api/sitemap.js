@@ -86,6 +86,7 @@ export default async function handler(request, response) {
       sitemapUrl(`${siteUrl}/kainos`),
       sitemapUrl(`${siteUrl}/roi-skaiciuokle`),
       sitemapUrl(`${siteUrl}/darbu-sauga-statybai`),
+      sitemapUrl(`${siteUrl}/darbuotoju-instruktavimas`),
       sitemapUrl(`${siteUrl}/privatumo-politika`),
       sitemapUrl(`${siteUrl}/vdi-testai`),
       sitemapUrl(`${siteUrl}/apie-mus`),
