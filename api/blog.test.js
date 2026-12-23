@@ -116,3 +116,27 @@ test('blog articles discussing prices link to the pricing page', async () => {
   assert.equal(response.statusCode, 200);
   assert.match(response.body, /href="\/kainos"[^>]*>Peržiūrėti DSS Pro planus ir kainas/);
 });
+
+test('article content links render as clear inline links without duplicating pricing navigation', async () => {
+  const article = {
+    id: 'price-cta-post-id',
+    title: 'Kiek kainuoja darbų saugos sistema mažai įmonei?',
+    slug: 'kiek-kainuoja-darbu-saugos-sistema',
+    excerpt: 'Palyginame darbų saugos sistemos kainą.',
+    category: 'Darbuotojų sauga',
+    content: 'Pabandykite patys: DSS Pro [demo veikia be registracijos](/?demo=1), matysite vadovo ir darbuotojo vaizdą. Kainas rasite [kainų puslapyje](/kainos).',
+    status: 'published',
+    published_at: '2025-02-01T10:00:00.000Z',
+    updated_at: '2025-03-01T10:00:00.000Z',
+  };
+  const response = await renderBlogPage({
+    method: 'GET',
+    url: '/api/blog?slug=kiek-kainuoja-darbu-saugos-sistema',
+    query: { slug: article.slug },
+  }, article);
+
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /href="\/\?demo=1" class="font-semibold text-emerald-800 underline/);
+  assert.match(response.body, /href="\/kainos" class="font-semibold text-emerald-800 underline/);
+  assert.doesNotMatch(response.body, /Peržiūrėti DSS Pro planus ir kainas/);
+});

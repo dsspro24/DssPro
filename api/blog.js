@@ -54,7 +54,7 @@ function renderInline(text) {
     const link = part.match(/^\[([^\]]+)\]\(((?:https?:\/\/[^\s)]+|\/[^\s)]*))\)$/);
     if (link) {
       const isExternal = /^https?:\/\//.test(link[2]);
-      return `<a href="${escapeHtml(link[2])}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(link[1])}</a>`;
+      return `<a href="${escapeHtml(link[2])}" class="font-semibold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(link[1])}</a>`;
     }
     if (part.startsWith('**') && part.endsWith('**')) return `<strong>${escapeHtml(part.slice(2, -2))}</strong>`;
     return escapeHtml(part);
@@ -153,6 +153,7 @@ function renderArticle(post) {
   const description = post.seo_description || post.excerpt;
   const publishedDate = formatDate(post.published_at);
   const mentionsPrice = /kain|kainuoja|kainavo|kainuot/i.test(`${post.title} ${post.excerpt} ${post.content}`);
+  const linksToPricing = /\[[^\]]+\]\(\/kainos(?:[?#][^) ]*)?\)/.test(post.content);
   const schema = [
     {
       '@type': 'BlogPosting',
@@ -173,7 +174,7 @@ function renderArticle(post) {
       { name: post.title, url: `${siteUrl}${canonical}` },
     ]),
   ];
-  const body = `<main class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16"><a href="${blogPath}" class="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><span aria-hidden="true">←</span>Visi straipsniai</a><article><div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-emerald-800"><span>${escapeHtml(post.category)}</span>${publishedDate ? `<span aria-hidden="true">·</span><time datetime="${escapeHtml(post.published_at)}">${escapeHtml(publishedDate)}</time>` : ''}</div><h1 class="mt-4 text-4xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">${escapeHtml(post.title)}</h1><p class="mt-5 border-l-4 border-emerald-600 pl-4 text-xl leading-8 text-slate-600">${escapeHtml(post.excerpt)}</p><div class="mt-10 space-y-5 text-base leading-8 text-slate-700">${renderArticleContent(post.content)}</div><div class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200 pt-6">${mentionsPrice ? '<a href="/kainos" class="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Peržiūrėti DSS Pro planus ir kainas <span aria-hidden="true">→</span></a>' : ''}<a href="/" class="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Sužinoti apie DSS Pro <span aria-hidden="true">→</span></a></div></article></main>`;
+  const body = `<main class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16"><a href="${blogPath}" class="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:text-emerald-950"><span aria-hidden="true">←</span>Visi straipsniai</a><article><div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-emerald-800"><span>${escapeHtml(post.category)}</span>${publishedDate ? `<span aria-hidden="true">·</span><time datetime="${escapeHtml(post.published_at)}">${escapeHtml(publishedDate)}</time>` : ''}</div><h1 class="mt-4 text-4xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">${escapeHtml(post.title)}</h1><p class="mt-5 border-l-4 border-emerald-600 pl-4 text-xl leading-8 text-slate-600">${escapeHtml(post.excerpt)}</p><div class="mt-10 space-y-5 text-base leading-8 text-slate-700">${renderArticleContent(post.content)}</div><div class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200 pt-6">${mentionsPrice && !linksToPricing ? '<a href="/kainos" class="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Peržiūrėti DSS Pro planus ir kainas <span aria-hidden="true">→</span></a>' : ''}<a href="/" class="inline-flex items-center gap-2 font-semibold text-emerald-800 hover:text-emerald-950">Sužinoti apie DSS Pro <span aria-hidden="true">→</span></a></div></article></main>`;
   const initialData = { path: canonical, slug: post.slug, page: 1, totalPosts: 0, posts: [], article: post };
   return { title, description, canonical, schema, body, initialData };
 }
